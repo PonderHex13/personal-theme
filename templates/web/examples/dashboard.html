@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · $name example</title>
+<link rel="stylesheet" href="../$slug.css">
+<style>
+  .layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 53px); }
+  .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 16px 10px; }
+  .sidebar a { display: flex; gap: 10px; padding: 8px 12px; border-radius: 0; color: var(--muted); text-decoration: none; font-size: 15px; }
+  .sidebar a:hover { background: var(--surface2); color: var(--fg); }
+  .sidebar a.active { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+  .content { padding: 24px 32px; min-width: 0; }
+  .head { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .head h1 { margin: 0; font-size: 1.6rem; margin-right: auto; }
+  .head select { width: auto; }
+
+  /* stat tiles */
+  .stat .label { font-size: 13px; color: var(--muted); }
+  .stat .value { font-size: 2rem; font-weight: 700; line-height: 1.2; margin: 4px 0; }
+  .stat .delta { font-size: 13px; }
+  .up { color: var(--green); } .down { color: var(--red); }
+
+  /* bar chart: single series, so the title names it and there's no legend */
+  .chart { display: grid; grid-template-columns: 40px 1fr; gap: 8px; height: 220px; margin-top: 12px; }
+  .yaxis { display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; color: var(--muted); text-align: right; padding-bottom: 22px; }
+  .plot { position: relative; display: flex; align-items: flex-end; gap: 2px; padding-bottom: 22px;
+          background: repeating-linear-gradient(to top, var(--surface2) 0 1px, transparent 1px 49.5px); }
+  .bar { flex: 1; position: relative; height: var(--h); background: var(--accent); border-radius: 4px 4px 0 0; }
+  .bar::after { content: attr(data-day); position: absolute; bottom: -22px; left: 0; right: 0; text-align: center; font-size: 12px; color: var(--muted); }
+  .bar:hover { background: var(--accent-alt); }
+  .bar .tip { display: none; position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+              background: var(--surface2); border: 1px solid var(--border); border-radius: 0; padding: 6px 10px;
+              font-size: 13px; white-space: nowrap; z-index: 1; }
+  .bar:hover .tip { display: block; }
+
+  .two { display: grid; grid-template-columns: 2fr 1fr; gap: var(--gap); margin-top: var(--gap); }
+  .activity { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+  .activity li { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .activity li:last-child { border: 0; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex: none; }
+  @media (max-width: 900px) { .layout, .two { grid-template-columns: 1fr; } .sidebar { display: none; } }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="#">&gt;_ Acme Shop</a>
+  <input type="search" placeholder="Search…" style="width:240px;padding:6px 10px">
+  <a href="../index.html#examples">← Docs</a>
+</nav>
+
+<div class="layout">
+  <aside class="sidebar">
+    <a class="active" href="#">📊 Overview</a>
+    <a href="#">📦 Orders</a>
+    <a href="#">👥 Customers</a>
+    <a href="#">🏷️ Products</a>
+    <a href="#">⚙️ Settings</a>
+  </aside>
+
+  <main class="content">
+    <div class="head">
+      <h1>Overview</h1>
+      <select><option>Last 7 days</option><option>Last 30 days</option></select>
+      <button class="btn btn-primary">Export</button>
+    </div>
+
+    <div class="grid">
+      <div class="card stat"><div class="label">Revenue</div><div class="value">€12,480</div><div class="delta up">▲ 8.2% vs last week</div></div>
+      <div class="card stat"><div class="label">Orders</div><div class="value">342</div><div class="delta up">▲ 3.1% vs last week</div></div>
+      <div class="card stat"><div class="label">New customers</div><div class="value">57</div><div class="delta down">▼ 4.0% vs last week</div></div>
+      <div class="card stat"><div class="label">Refund rate</div><div class="value">1.2%</div><div class="delta muted">— no change</div></div>
+    </div>
+
+    <div class="two">
+      <div class="card">
+        <h3 style="margin:0">Orders per day</h3>
+        <div class="chart">
+          <div class="yaxis"><span>80</span><span>60</span><span>40</span><span>20</span><span>0</span></div>
+          <div class="plot">
+            <div class="bar" style="--h:48%" data-day="Mon"><span class="tip">Mon · 38 orders</span></div>
+            <div class="bar" style="--h:62%" data-day="Tue"><span class="tip">Tue · 50 orders</span></div>
+            <div class="bar" style="--h:55%" data-day="Wed"><span class="tip">Wed · 44 orders</span></div>
+            <div class="bar" style="--h:74%" data-day="Thu"><span class="tip">Thu · 59 orders</span></div>
+            <div class="bar" style="--h:85%" data-day="Fri"><span class="tip">Fri · 68 orders</span></div>
+            <div class="bar" style="--h:61%" data-day="Sat"><span class="tip">Sat · 49 orders</span></div>
+            <div class="bar" style="--h:43%" data-day="Sun"><span class="tip">Sun · 34 orders</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px">Activity</h3>
+        <ul class="activity">
+          <li><span class="dot"></span><div>New order <b>#1042</b><br><small>2 min ago</small></div></li>
+          <li><span class="dot" style="background:var(--green)"></span><div>Payment received<br><small>15 min ago</small></div></li>
+          <li><span class="dot" style="background:var(--red)"></span><div>Refund requested<br><small>1 h ago</small></div></li>
+          <li><span class="dot" style="background:var(--muted)"></span><div>Product updated<br><small>3 h ago</small></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:var(--gap)">
+      <div style="display:flex;align-items:center;margin-bottom:8px">
+        <h3 style="margin:0;margin-right:auto">Recent orders</h3>
+        <a class="btn btn-ghost btn-sm" href="#">View all →</a>
+      </div>
+      <table>
+        <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th style="text-align:right">Total</th></tr></thead>
+        <tbody>
+          <tr><td>#1042</td><td>Ana Novak</td><td><span class="badge badge-accent">● Processing</span></td><td style="text-align:right">€84.00</td></tr>
+          <tr><td>#1041</td><td>Luka Kranjc</td><td><span class="badge" style="color:var(--green)">✓ Shipped</span></td><td style="text-align:right">€129.50</td></tr>
+          <tr><td>#1040</td><td>Maja Zupan</td><td><span class="badge" style="color:var(--green)">✓ Shipped</span></td><td style="text-align:right">€42.90</td></tr>
+          <tr><td>#1039</td><td>Jan Horvat</td><td><span class="badge" style="color:var(--red)">↺ Refunded</span></td><td style="text-align:right">€15.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+<footer class="statusbar">
+  <span class="sb-mode">SHOP</span>
+  <span class="sb-seg sb-strong" data-sb="file"></span>
+  <span class="spacer"></span>
+  <span class="sb-right hide-sm"><b>^K</b> search</span>
+  <span class="sb-right" data-sb="scroll"></span>
+  <span class="sb-right" data-sb="clock"></span>
+</footer>
+<script src="../$slug.js" defer></script>
+</body>
+</html>

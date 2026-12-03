@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog post · Ember example</title>
+<link rel="stylesheet" href="../ember.css">
+<style>
+  article { font-size: 18px; line-height: 1.75; }
+  article h2 { font-size: 1.5rem; }
+  .meta { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--bg); display: grid; place-items: center; font-weight: 700; }
+  figcaption { font-size: 14px; color: var(--muted); text-align: center; margin-bottom: 32px; }
+  .k { color: var(--accent); } .s { color: var(--green); } .c { color: var(--muted); font-style: italic; } .f { color: var(--blue); } .n { color: var(--yellow); }
+  footer { border-top: 1px solid var(--border); margin-top: 48px; padding: 24px 0 64px; }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="#">&gt;_ Notes</a>
+  <a class="active" href="#">Posts</a>
+  <a href="#">About</a>
+  <a href="../index.html#examples">← Docs</a>
+</nav>
+
+<main class="container container-sm panel" style="padding:0 40px">
+  <article>
+    <p style="margin:40px 0 8px"><span class="badge badge-outline">Design</span></p>
+    <h1 style="margin-top:0">One palette to theme everything</h1>
+    <div class="meta">
+      <div class="avatar">M</div>
+      <div><span style="color:var(--fg)">Miha</span><br>3 Dec 2026 · 4 min read</div>
+    </div>
+
+    <p>Most desktops end up as a patchwork: the terminal is one colour scheme, the editor another, and the browser does whatever it wants. The fix is simple — define colours <strong>once</strong> and generate everything else from them.</p>
+
+    <img src="../pc.svg" alt="Wireframe of a water-cooled desktop PC" style="width:100%;max-width:520px;display:block;margin:24px auto 8px">
+    <figcaption>Fig. 1: the machine this all runs on.</figcaption>
+
+    <h2>Start with a palette file</h2>
+    <p>Keep about sixteen colours in one place. A few greys for surfaces, one text colour, one <span class="accent">accent</span>, and six syntax colours for terminals and code.</p>
+
+<pre><code><span class="c"># palette.toml</span>
+<span class="k">accent</span> = <span class="s">"#ff7a00"</span>
+<span class="k">bg</span>     = <span class="s">"#121212"</span>
+<span class="k">fg</span>     = <span class="s">"#d6d6d6"</span></code></pre>
+
+    <h2>Generate, don't copy</h2>
+    <p>A tiny script fills templates for each app. Change a colour, run <code>./build.py</code>, and every app follows.</p>
+
+<pre><code><span class="k">for</span> tpl <span class="k">in</span> templates.<span class="f">rglob</span>(<span class="s">"*"</span>):
+    dest.<span class="f">write_text</span>(<span class="f">Template</span>(tpl.<span class="f">read_text</span>()).<span class="f">substitute</span>(vars))  <span class="c"># fill colours</span>
+    count += <span class="n">1</span></code></pre>
+
+    <blockquote>If a colour is in more than one file, it will eventually drift.</blockquote>
+
+    <h2>What to theme first</h2>
+    <ol>
+      <li>The desktop (KDE colour scheme) — you see it everywhere.</li>
+      <li>The terminal and editor — where you spend the most time.</li>
+      <li>The browser — last, because websites bring their own styles.</li>
+    </ol>
+    <p>Press <kbd>Ctrl</kbd> + <kbd>K</kbd> <kbd>Ctrl</kbd> + <kbd>T</kbd> in VS Code to switch themes. Read the <a href="#">full guide</a> for the rest.</p>
+  </article>
+
+  <footer>
+    <div class="row">
+      <a class="card" href="#" style="text-decoration:none"><small>← Previous</small><br><span style="color:var(--fg)">Choosing a terminal font</span></a>
+      <a class="card" href="#" style="text-decoration:none;text-align:right"><small>Next →</small><br><span style="color:var(--fg)">Theming Firefox</span></a>
+    </div>
+  </footer>
+</main>
+<footer class="statusbar">
+  <span class="sb-mode">READ</span>
+  <span class="sb-seg sb-strong" data-sb="file"></span>
+  <span class="spacer"></span>
+  <span class="sb-right hide-sm"><b>^K</b> search</span>
+  <span class="sb-right" data-sb="scroll"></span>
+  <span class="sb-right" data-sb="clock"></span>
+</footer>
+<script src="../ember.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Ember — orange retro terminal on dark grey.
+# Edit colours here, then run: ./build.py && ./install.sh
+
+name = "Ember"
+
+[colors]
+# Base (darkest -> lightest): neutral greys
+bg        = "#121212"  # main background
+surface   = "#1a1a1a"  # panels, sidebars
+surface2  = "#252525"  # hover, alternate rows
+border    = "#3a3a3a"
+fg        = "#d6d6d6"  # main text: light grey
+muted     = "#8a8a8a"  # comments, inactive text: neutral grey
+
+# Accent: orange
+accent     = "#ff7a00"  # primary orange
+accent_alt = "#ffa04d"  # light orange (hover, links)
+accent_dim = "#7a3800"  # burnt orange (selection bg)
+
+# Terminal / syntax colours (normal, bright): warm, slightly faded
+red       = "#f04444"
+red2      = "#ff7070"
+green     = "#9ccf6a"
+green2    = "#bde38e"
+yellow    = "#ffd166"
+yellow2   = "#ffe39a"
+blue      = "#6fb3d2"
+blue2     = "#9ccbe2"
+magenta   = "#d08ac0"
+magenta2  = "#e3add6"
+cyan      = "#6fd3c2"
+cyan2     = "#9ee3d7"

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Ember example</title>
+<link rel="stylesheet" href="../ember.css">
+<style>
+  .wrap { display: grid; grid-template-columns: 200px 1fr; gap: 40px; max-width: 980px; margin: 32px auto; padding: 0 var(--gap); }
+  .tabs a { display: block; padding: 8px 12px; border-radius: 0; color: var(--muted); text-decoration: none; }
+  .tabs a:hover { color: var(--fg); background: var(--surface); }
+  .tabs a.active { color: var(--fg); background: var(--surface2); box-shadow: inset 3px 0 0 var(--accent); }
+  .section { margin-bottom: 24px; }
+  .section h2 { margin: 0 0 4px; font-size: 1.2rem; }
+  .setting { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--border); }
+  .setting > div:first-child { flex: 1; }
+  .setting b { display: block; font-weight: 600; }
+  .setting small { font-size: 14px; }
+  /* toggle switch */
+  .switch { position: relative; width: 44px; height: 24px; flex: none; }
+  .switch input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; cursor: pointer; z-index: 1; }
+  .switch span { position: absolute; inset: 0; background: var(--surface2); border: 1px solid var(--border); border-radius: 999px; transition: .15s; }
+  .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: .15s; }
+  .switch input:checked + span { background: var(--accent); border-color: var(--accent); }
+  .switch input:checked + span::after { left: 23px; background: var(--bg); }
+  .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .danger { border-color: color-mix(in srgb, var(--red) 50%, var(--border)); }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="#">&gt;_ Acme</a>
+  <a href="#">Dashboard</a>
+  <a class="active" href="#">Settings</a>
+  <a href="../index.html#examples">← Docs</a>
+</nav>
+
+<div class="wrap">
+  <aside class="tabs">
+    <a class="active" href="#">Profile</a>
+    <a href="#">Notifications</a>
+    <a href="#">Appearance</a>
+    <a href="#">Security</a>
+    <a href="#">Billing</a>
+  </aside>
+
+  <main>
+    <h1 style="margin-top:0">Settings</h1>
+    <div class="alert alert-success">✅ Your changes were saved.</div>
+
+    <div class="card section">
+      <h2>Profile</h2>
+      <p class="muted" style="font-size:14px">This information is shown on your public page.</p>
+      <div class="row">
+        <div class="field"><label for="fn">First name</label><input type="text" id="fn" value="Miha"></div>
+        <div class="field"><label for="ln">Last name</label><input type="text" id="ln" placeholder="Optional"></div>
+      </div>
+      <div class="field">
+        <label for="bio">Bio</label>
+        <textarea id="bio" rows="3">Making everything orange.</textarea>
+        <div class="hint">Max 160 characters.</div>
+      </div>
+      <div class="field">
+        <label for="lang">Language</label>
+        <select id="lang"><option>English</option><option>Slovenščina</option></select>
+      </div>
+    </div>
+
+    <div class="card section">
+      <h2>Notifications</h2>
+      <div class="setting">
+        <div><b>Email updates</b><small class="muted">A weekly summary of activity.</small></div>
+        <label class="switch"><input type="checkbox" checked aria-label="Email updates"><span></span></label>
+      </div>
+      <div class="setting">
+        <div><b>Push notifications</b><small class="muted">Instant alerts on your devices.</small></div>
+        <label class="switch"><input type="checkbox" aria-label="Push notifications"><span></span></label>
+      </div>
+      <div class="setting">
+        <div><b>Theme</b><small class="muted">Follows your system by default.</small></div>
+        <div class="cluster">
+          <label class="check"><input type="radio" name="t" checked> Dark</label>
+          <label class="check"><input type="radio" name="t"> Light</label>
+          <label class="check"><input type="radio" name="t"> System</label>
+        </div>
+      </div>
+      <div class="setting">
+        <div><b>Font size</b><small class="muted">Applies to the whole app.</small></div>
+        <input type="range" min="12" max="22" value="16" style="width:160px">
+      </div>
+    </div>
+
+    <div class="card section danger">
+      <h2 style="color:var(--red)">Danger zone</h2>
+      <div class="setting" style="border-top:0">
+        <div><b>Delete account</b><small class="muted">This permanently removes your data. It cannot be undone.</small></div>
+        <button class="btn btn-danger">Delete account</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-ghost">Cancel</button>
+      <button class="btn btn-primary">Save changes</button>
+    </div>
+  </main>
+</div>
+<footer class="statusbar">
+  <span class="sb-mode">EDIT</span>
+  <span class="sb-seg sb-strong" data-sb="file"></span>
+  <span class="spacer"></span>
+  <span class="sb-right hide-sm"><b>^K</b> search</span>
+  <span class="sb-right" data-sb="scroll"></span>
+  <span class="sb-right" data-sb="clock"></span>
+</footer>
+<script src="../ember.js" defer></script>
+</body>
+</html>

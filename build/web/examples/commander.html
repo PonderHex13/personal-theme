@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commander · Ember example</title>
+<link rel="stylesheet" href="../ember.css">
+<style>
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; overflow: hidden; background-image: none; font-size: 15px; }
+
+  .nc-top { display: flex; gap: 28px; height: 24px; padding: 0 16px; line-height: 24px; background: var(--accent); color: var(--bg); flex: none; }
+  .nc-top a { color: var(--bg); text-decoration: none; }
+  .nc-top a:hover { background: var(--bg); color: var(--accent); }
+  .nc-top .clock { margin-left: auto; }
+
+  .nc-panels { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px 10px 4px; }
+  .nc-panel { display: flex; flex-direction: column; min-height: 0; padding: 4px 0 0; cursor: default; }
+  .nc-panel.active .box-title { background: var(--accent); color: var(--bg); }
+  .nc-head, .nc-row { display: grid; grid-template-columns: minmax(0, 1fr) 11ch 10.5ch 7.5ch; }
+  .nc-head > span, .nc-row > span { padding: 0 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border-left: 1px solid var(--border); }
+  .nc-head > span:first-child, .nc-row > span:first-child { border-left: 0; }
+  .nc-head { height: 24px; line-height: 24px; color: var(--accent); text-align: center; }
+  .nc-list { flex: 1; min-height: 0; overflow: hidden; }
+  .nc-row { height: 22px; line-height: 22px; }
+  .nc-row .sz, .nc-row .dt, .nc-row .tm { text-align: right; }
+  .nc-row.dir .nm { color: var(--accent-alt); }
+  .nc-row.marked .nm, .nc-row.marked .sz { color: var(--yellow); }
+  .nc-panel.active .nc-row.sel { background: var(--accent); color: var(--bg); }
+  .nc-panel.active .nc-row.sel > span { color: var(--bg); border-color: var(--accent-dim); }
+  .nc-info { flex: none; height: 50px; padding: 3px 8px; border-top: 1px solid var(--accent); line-height: 22px; }
+  .nc-info div { display: flex; justify-content: space-between; gap: 12px; white-space: nowrap; overflow: hidden; }
+  .nc-info .marked { color: var(--yellow); }
+
+  .nc-msg { flex: none; height: 22px; padding: 0 12px; color: var(--muted); line-height: 22px; }
+  .nc-cmd { flex: none; display: flex; align-items: center; height: 26px; padding: 0 12px; }
+  .nc-cmd span { color: var(--fg); white-space: pre; }
+  .nc-cmd input { flex: 1; padding: 0; border: 0 !important; box-shadow: none !important; background: transparent; color: var(--fg); font-size: 15px; }
+  .fkeybar { flex: none; }
+
+  .nc-overlay { position: fixed; inset: 0; z-index: 200; display: none; place-items: center; background: rgb(0 0 0 / .45); }
+  .nc-overlay.open { display: grid; }
+  .nc-dialog { --box-bg: var(--surface); min-width: min(460px, 90vw); max-width: 90vw; padding: 26px 24px 18px; box-shadow: 10px 10px 0 rgb(0 0 0 / .65); }
+  .nc-dialog p { margin: 0 0 12px; white-space: pre-wrap; }
+  .nc-dialog input { margin-bottom: 14px; }
+  .nc-dialog .actions { display: flex; justify-content: center; gap: 12px; }
+  .nc-dialog.danger { border-color: var(--red); }
+  .nc-dialog.danger .box-title { color: var(--red); }
+
+  .nc-view { position: fixed; inset: 0; z-index: 150; display: none; flex-direction: column; background: var(--bg); }
+  .nc-view.open { display: flex; }
+  .nc-view-head { display: flex; justify-content: space-between; height: 24px; padding: 0 12px; line-height: 24px; background: var(--accent); color: var(--bg); }
+  .nc-view pre { flex: 1; margin: 0; overflow: auto; border: 0; background: none; font-size: 15px; }
+  .k { color: var(--accent); } .s { color: var(--green); } .c { color: var(--muted); }
+</style>
+</head>
+<body class="plain">
+
+<div class="nc-top" role="menubar">
+  <a href="#" data-act="left">Left</a>
+  <a href="#" data-act="help">Files</a>
+  <a href="#" data-act="palette">Commands</a>
+  <a href="#" data-act="term">Options</a>
+  <a href="#" data-act="right">Right</a>
+  <a href="../index.html#examples">← Docs</a>
+  <span class="clock" data-sb="clock"></span>
+</div>
+
+<div class="nc-panels">
+  <section class="nc-panel box" data-side="0" aria-label="Left panel">
+    <span class="box-title"></span>
+    <div class="nc-head"><span>Name</span><span>Size</span><span>Date</span><span>Time</span></div>
+    <div class="nc-list" role="listbox"></div>
+    <div class="nc-info"></div>
+  </section>
+  <section class="nc-panel box" data-side="1" aria-label="Right panel">
+    <span class="box-title"></span>
+    <div class="nc-head"><span>Name</span><span>Size</span><span>Date</span><span>Time</span></div>
+    <div class="nc-list" role="listbox"></div>
+    <div class="nc-info"></div>
+  </section>
+</div>
+
+<div class="nc-msg" aria-live="polite">Ember Commander 1.0 · ↑↓ move · Tab switch panel · Enter open · Ins mark · F1 help</div>
+<label class="nc-cmd"><span class="nc-path"></span><input type="text" aria-label="Command line" autocomplete="off" spellcheck="false"></label>
+
+<nav class="fkeybar" aria-label="Function keys">
+  <button data-f="F1"><b>1</b><span>Help</span></button>
+  <button data-f="F2"><b>2</b><span>Menu</span></button>
+  <button data-f="F3"><b>3</b><span>View</span></button>
+  <button data-f="F4"><b>4</b><span>Edit</span></button>
+  <button data-f="F5"><b>5</b><span>Copy</span></button>
+  <button data-f="F6"><b>6</b><span>RenMov</span></button>
+  <button data-f="F7"><b>7</b><span>Mkdir</span></button>
+  <button data-f="F8"><b>8</b><span>Delete</span></button>
+  <button data-f="F9"><b>9</b><span>PullDn</span></button>
+  <button data-f="F10"><b>10</b><span>Quit</span></button>
+</nav>
+
+<div class="nc-view" role="dialog" aria-label="File viewer">
+  <div class="nc-view-head"><span class="nc-view-title"></span><span>Esc / F3 / F10 close</span></div>
+  <pre></pre>
+</div>
+
+<div class="nc-overlay" role="dialog" aria-modal="true">
+  <div class="nc-dialog box"><span class="box-title"></span><div class="nc-dialog-body"></div></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  // ---------- a fake file system that mirrors this project ----------
+  function D(children) { return { dir: true, children: children }; }
+  function F(size, content) { return { size: size, content: content }; }
+  var PALETTE = [
+    "# Ember: orange retro terminal on dark grey.",
+    "# Edit colours here, then run: ./build.py && ./install.sh",
+    "",
+    'name = "Ember"',
+    "",
+    "[colors]",
+    'bg         = "#121212"',
+    'surface    = "#1a1a1a"',
+    'surface2   = "#252525"',
+    'border     = "#3a3a3a"',
+    'fg         = "#d6d6d6"',
+    'muted      = "#8a8a8a"',
+    'accent     = "#ff7a00"',
+    'accent_alt = "#ffa04d"',
+    'accent_dim = "#7a3800"',
+    'red        = "#f04444"',
+    'green      = "#9ccf6a"',
+    'yellow     = "#ffd166"',
+    'blue       = "#6fb3d2"',
+    'magenta    = "#d08ac0"',
+    'cyan       = "#6fd3c2"'
+  ].join("\n");
+  var BUILD = [
+    "#!/usr/bin/env python3",
+    '"""Render every file in templates/ with the colours from palette.toml into build/."""',
+    "import tomllib",
+    "from string import Template",
+    "",
+    'palette = tomllib.loads(Path("palette.toml").read_text())',
+    'for tpl in Path("templates").rglob("*"):',
+    "    dest.write_text(Template(tpl.read_text()).substitute(vars))"
+  ].join("\n");
+  var README = [
+    "EMBER COMMANDER",
+    "===============",
+    "",
+    "A two-panel file manager in the spirit of Norton Commander (1986).",
+    "Nothing here touches your disk: the files are a model of this theme project.",
+    "",
+    "  Tab        switch panel          Enter      open folder / view file",
+    "  Up/Down    move                  Backspace  parent folder",
+    "  Home/End   first / last          Ins, Space mark file",
+    "  F3         view                  F5 / F6    copy / move to other panel",
+    "  F7         make folder           F8         delete",
+    "  F2, F9     command palette       F10        quit to docs",
+    "",
+    "Type in the command line: cd <dir>, cd .., cls, ver, exit"
+  ].join("\n");
+  var fs = D({
+    build: D({
+      kde: D({ "Ember.colors": F(4120) }),
+      konsole: D({ "Ember.colorscheme": F(1534) }),
+      vim: D({ "ember.vim": F(2211) }),
+      vscode: D({ "package.json": F(388), themes: D({ "ember.json": F(5127) }) }),
+      web: D({ "index.html": F(21480), "ember.css": F(16902), "ember.js": F(21315), "circuit.svg": F(41870), "pc.svg": F(38114),
+               examples: D({ "login.html": F(2911), "dashboard.html": F(6420), "blog.html": F(4733), "settings.html": F(5390), "commander.html": F(17208) }) })
+    }),
+    templates: D({
+      kde: D({ "$name.colors": F(4180) }),
+      konsole: D({ "$name.colorscheme": F(1560) }),
+      vim: D({ "$slug.vim": F(2240) }),
+      vscode: D({ "package.json": F(402), themes: D({ "$slug.json": F(5140) }) }),
+      web: D({ "index.html": F(21622), "$slug.css": F(16930), "$slug.js": F(21340), "circuit.svg": F(41870), "pc.svg": F(38114) })
+    }),
+    tools: D({ "circuit.py": F(7410), "pc.py": F(8133) }),
+    "README.txt": F(712, README),
+    "build.py": F(1021, BUILD),
+    "install.sh": F(958),
+    "palette.toml": F(842, PALETTE)
+  });
+
+  function stamp(name) { // stable fake dates per file
+    var h = 0;
+    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    var d = 1 + h % 3, m = (h >>> 3) % 60, hr = 18 + (h >>> 9) % 4;
+    return { date: "0" + d + ".12.26", time: hr + ":" + String(m).padStart(2, "0") };
+  }
+  function node(path) { return path.reduce(function (n, p) { return n.children[p]; }, fs); }
+  function pathStr(path) { return "C:\\EMBER" + path.map(function (p) { return "\\" + p.toUpperCase(); }).join(""); }
+  function entries(path) {
+    var n = node(path), names = Object.keys(n.children);
+    var dirs = names.filter(function (k) { return n.children[k].dir; }).sort();
+    var files = names.filter(function (k) { return !n.children[k].dir; }).sort();
+    var list = dirs.concat(files).map(function (k) { return { name: k, node: n.children[k] }; });
+    return path.length ? [{ name: "..", up: true }].concat(list) : list;
+  }
+  function size(n) {
+    if (!n.dir) return n.size;
+    return Object.keys(n.children).reduce(function (s, k) { return s + size(n.children[k]); }, 0);
+  }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+  // ---------- panels ----------
+  var ROW = 22;
+  var panels = [
+    { path: [], sel: 0, top: 0, marked: {} },
+    { path: ["templates", "web"], sel: 0, top: 0, marked: {} }
+  ];
+  var els = Array.prototype.slice.call(document.querySelectorAll(".nc-panel"));
+  var act = 0;
+  var cmd = document.querySelector(".nc-cmd input");
+  var msg = document.querySelector(".nc-msg");
+
+  function render(i) {
+    var p = panels[i], el = els[i], list = entries(p.path);
+    var vis = Math.max(1, Math.floor(el.querySelector(".nc-list").clientHeight / ROW));
+    p.sel = Math.max(0, Math.min(p.sel, list.length - 1));
+    if (p.sel < p.top) p.top = p.sel;
+    if (p.sel >= p.top + vis) p.top = p.sel - vis + 1;
+    var rows = "";
+    for (var r = 0; r < vis; r++) {
+      var e = list[p.top + r];
+      if (!e) { rows += '<div class="nc-row"><span></span><span></span><span></span><span></span></div>'; continue; }
+      var s = e.up ? null : stamp(e.name);
+      var cls = "nc-row" + (e.up || e.node.dir ? " dir" : "") + (p.top + r === p.sel ? " sel" : "") + (p.marked[e.name] ? " marked" : "");
+      var nm = e.up ? ".." : e.node.dir ? e.name.toUpperCase() : e.name;
+      var sz = e.up ? "►UP--DIR◄" : e.node.dir ? "►SUB-DIR◄" : fmt(e.node.size);
+      rows += '<div class="' + cls + '" data-i="' + (p.top + r) + '" role="option"' + (p.top + r === p.sel ? ' aria-selected="true"' : "") + ">" +
+        '<span class="nm">' + esc(nm) + '</span><span class="sz">' + sz + '</span><span class="dt">' + (s ? s.date : "") +
+        '</span><span class="tm">' + (s ? s.time : "") + "</span></div>";
+    }
+    el.querySelector(".nc-list").innerHTML = rows;
+    el.querySelector(".box-title").textContent = " " + pathStr(p.path) + " ";
+    el.classList.toggle("active", i === act);
+
+    var cur = list[p.sel], info = "";
+    if (cur) {
+      var st = cur.up ? null : stamp(cur.name);
+      info += "<div><span>" + esc(cur.up ? ".." : cur.name) + "</span><span>" +
+        (cur.up ? "►UP--DIR◄" : cur.node.dir ? "►SUB-DIR◄" : fmt(cur.node.size)) + "  " + (st ? st.date + " " + st.time : "") + "</span></div>";
+    }
+    var names = Object.keys(p.marked);
+    if (names.length) {
+      var bytes = names.reduce(function (s, k) { var n = node(p.path).children[k]; return s + (n ? size(n) : 0); }, 0);
+      info += '<div class="marked">' + fmt(bytes) + " bytes in " + names.length + " selected file(s)</div>";
+    } else {
+      var files = list.filter(function (e) { return !e.up && !e.node.dir; });
+      info += "<div><span>" + fmt(files.reduce(function (s, e) { return s + e.node.size; }, 0)) + " bytes in " + files.length + " file(s)</span></div>";
+    }
+    el.querySelector(".nc-info").innerHTML = info;
+    if (i === act) document.querySelector(".nc-path").textContent = pathStr(p.path) + ">";
+  }
+  function renderAll() { render(0); render(1); }
+  function say(t) { msg.textContent = t; }
+
+  function current() { return entries(panels[act].path)[panels[act].sel]; }
+  function cd(i, name) {
+    var p = panels[i];
+    if (name === "..") {
+      if (!p.path.length) return;
+      var from = p.path.pop();
+      p.marked = {};
+      var list = entries(p.path);
+      p.sel = Math.max(0, list.findIndex(function (e) { return e.name === from; }));
+      p.top = 0;
+    } else {
+      var n = node(p.path).children[name];
+      if (!n || !n.dir) return false;
+      p.path.push(name);
+      p.sel = 0; p.top = 0; p.marked = {};
+    }
+    renderAll();
+    return true;
+  }
+  function open() {
+    var e = current();
+    if (!e) return;
+    if (e.up) cd(act, "..");
+    else if (e.node.dir) cd(act, e.name);
+    else view(e);
+  }
+
+  // ---------- viewer ----------
+  var viewer = document.querySelector(".nc-view");
+  function view(e) {
+    e = e || current();
+    if (!e || e.up || e.node.dir) { say("Select a file to view."); return; }
+    var body = e.node.content || "; " + e.name + "\n; " + fmt(e.node.size) + " bytes\n;\n; (generated file: preview not available in this demo)";
+    if (/\.toml$/.test(e.name)) {
+      body = body.split("\n").map(function (line) {
+        if (/^\s*#/.test(line)) return '<span class="c">' + esc(line) + "</span>";
+        var m = /^(\w+)(\s*=\s*)(.*)/.exec(line);
+        return m ? '<span class="k">' + esc(m[1]) + "</span>" + esc(m[2]) + '<span class="s">' + esc(m[3]) + "</span>" : esc(line);
+      }).join("\n");
+    } else {
+      body = esc(body);
+    }
+    viewer.querySelector(".nc-view-title").textContent = "View: " + pathStr(panels[act].path) + "\\" + e.name;
+    viewer.querySelector("pre").innerHTML = body;
+    viewer.classList.add("open");
+  }
+
+  // ---------- dialogs ----------
+  var overlay = document.querySelector(".nc-overlay");
+  var dlg = overlay.querySelector(".nc-dialog");
+  var dlgOk = null;
+  function dialog(o) {
+    dlg.classList.toggle("danger", !!o.danger);
+    dlg.querySelector(".box-title").textContent = " " + o.title + " ";
+    dlg.querySelector(".nc-dialog-body").innerHTML =
+      "<p>" + o.text + "</p>" + (o.input !== undefined ? '<input type="text" value="' + esc(o.input) + '">' : "") +
+      '<div class="actions">' + (o.ok ? '<button class="btn btn-primary" data-ok>' + (o.okLabel || "OK") + "</button>" : "") +
+      '<button class="btn" data-cancel>' + (o.ok ? "Cancel" : "Close") + "</button></div>";
+    dlgOk = o.ok || null;
+    overlay.classList.add("open");
+    var f = dlg.querySelector("input") || dlg.querySelector("[data-ok]") || dlg.querySelector("[data-cancel]");
+    f.focus();
+    if (f.select) f.select();
+  }
+  function closeDialog() { overlay.classList.remove("open"); dlgOk = null; cmd.focus(); }
+  function confirmDialog() {
+    var inp = dlg.querySelector("input"), fn = dlgOk;
+    closeDialog();
+    if (fn) fn(inp ? inp.value.trim() : null);
+  }
+  overlay.addEventListener("click", function (e) {
+    if (e.target.closest("[data-ok]")) confirmDialog();
+    else if (e.target.closest("[data-cancel]") || e.target === overlay) closeDialog();
+  });
+
+  function targets() { // marked files, or the one under the cursor
+    var p = panels[act], names = Object.keys(p.marked);
+    if (!names.length) { var e = current(); if (e && !e.up) names = [e.name]; }
+    return names;
+  }
+  function transfer(move) {
+    var names = targets(), other = panels[1 - act];
+    if (!names.length) { say("Nothing selected."); return; }
+    if (other.path.join("/") === panels[act].path.join("/")) { say("Both panels show the same folder."); return; }
+    dialog({
+      title: move ? "Rename/Move" : "Copy",
+      text: (move ? "Move " : "Copy ") + names.length + " item(s) to:",
+      input: pathStr(other.path), okLabel: move ? "Move" : "Copy",
+      ok: function () {
+        var src = node(panels[act].path).children, dst = node(other.path).children;
+        names.forEach(function (n) {
+          dst[n] = JSON.parse(JSON.stringify(src[n]));
+          if (move) delete src[n];
+        });
+        panels[act].marked = {};
+        say((move ? "Moved " : "Copied ") + names.length + " item(s).");
+        renderAll();
+      }
+    });
+  }
+  function mkdir() {
+    dialog({
+      title: "Make directory", text: "Create the directory:", input: "", okLabel: "Create",
+      ok: function (name) {
+        if (!name) return;
+        var c = node(panels[act].path).children;
+        if (c[name]) { say("Already exists: " + name); return; }
+        c[name] = D({});
+        var list = entries(panels[act].path);
+        panels[act].sel = list.findIndex(function (e) { return e.name === name; });
+        say("Created " + name.toUpperCase());
+        renderAll();
+      }
+    });
+  }
+  function del() {
+    var names = targets();
+    if (!names.length) { say("Nothing selected."); return; }
+    dialog({
+      title: "Delete", danger: true, okLabel: "Delete",
+      text: "Do you wish to delete\n" + esc(names.length === 1 ? names[0] : names.length + " items") + "?",
+      ok: function () {
+        var c = node(panels[act].path).children;
+        names.forEach(function (n) { delete c[n]; });
+        panels[act].marked = {};
+        say("Deleted " + names.length + " item(s).");
+        renderAll();
+      }
+    });
+  }
+  function help() {
+    dialog({ title: "Help", text: esc(README.split("\n").slice(5, 13).join("\n")) });
+  }
+  function quit() {
+    dialog({ title: "Quit", text: "Do you want to quit Ember Commander?", okLabel: "Yes",
+             ok: function () { location.href = "../index.html#examples"; } });
+  }
+
+  var FKEYS = {
+    F1: help,
+    F2: function () { if (window.Ember && Ember.palette) Ember.palette.open(""); },
+    F3: function () { view(); },
+    F4: function () { var e = current(); dialog({ title: "Edit", text: "No editor installed.\nOpening " + esc(e && !e.up ? e.name : "file") + " in the viewer instead.", ok: function () { view(e); }, okLabel: "View" }); },
+    F5: function () { transfer(false); },
+    F6: function () { transfer(true); },
+    F7: mkdir,
+    F8: del,
+    F9: function () { if (window.Ember && Ember.palette) Ember.palette.open(">"); },
+    F10: quit
+  };
+
+  // ---------- keyboard ----------
+  document.addEventListener("keydown", function (e) {
+    if (document.querySelector(".palette.open, .term.open")) return; // let ember.js handle those
+    if (overlay.classList.contains("open")) {
+      if (e.key === "Escape") { e.preventDefault(); closeDialog(); }
+      else if (e.key === "Enter" && !e.target.closest("[data-cancel]")) { e.preventDefault(); confirmDialog(); }
+      return;
+    }
+    if (viewer.classList.contains("open")) {
+      if (e.key === "Escape" || e.key === "F3" || e.key === "F10" || e.key === "q") { e.preventDefault(); viewer.classList.remove("open"); cmd.focus(); }
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var p = panels[act], n = entries(p.path).length;
+    var vis = Math.max(1, Math.floor(els[act].querySelector(".nc-list").clientHeight / ROW));
+    var k = e.key;
+    if (FKEYS[k]) { e.preventDefault(); FKEYS[k](); return; }
+    if (k === "ArrowDown") p.sel = Math.min(n - 1, p.sel + 1);
+    else if (k === "ArrowUp") p.sel = Math.max(0, p.sel - 1);
+    else if (k === "PageDown") p.sel = Math.min(n - 1, p.sel + vis - 1);
+    else if (k === "PageUp") p.sel = Math.max(0, p.sel - vis + 1);
+    else if (k === "Home" && !cmd.value) p.sel = 0;
+    else if (k === "End" && !cmd.value) p.sel = n - 1;
+    else if (k === "Tab") act = 1 - act;
+    else if (k === "ArrowLeft" && !cmd.value) act = 0;
+    else if (k === "ArrowRight" && !cmd.value) act = 1;
+    else if (k === "Insert" || (k === " " && !cmd.value)) {
+      var cur = current();
+      if (cur && !cur.up) { if (p.marked[cur.name]) delete p.marked[cur.name]; else p.marked[cur.name] = 1; }
+      p.sel = Math.min(n - 1, p.sel + 1);
+    }
+    else if (k === "Enter") { if (cmd.value.trim()) runCmd(cmd.value.trim()); else open(); cmd.value = ""; }
+    else if (k === "Backspace" && !cmd.value) cd(act, "..");
+    else if (k === "Escape") cmd.value = "";
+    else return;
+    e.preventDefault();
+    renderAll();
+  });
+
+  function runCmd(line) {
+    var a = line.split(/\s+/), c = a[0].toLowerCase();
+    if (c === "cd" && a[1]) {
+      if (a[1] === "..") cd(act, "..");
+      else if (a[1] === "\\" || a[1] === "/") { panels[act].path = []; panels[act].sel = 0; renderAll(); }
+      else {
+        var hit = Object.keys(node(panels[act].path).children).filter(function (k) { return k.toLowerCase() === a[1].toLowerCase(); })[0];
+        if (!hit || !cd(act, hit)) say("Invalid directory");
+      }
+    }
+    else if (c === "cls") say("");
+    else if (c === "ver") say("Ember Commander 1.0 · running on Ember.js");
+    else if (c === "exit") quit();
+    else if (c === "help") help();
+    else say("Bad command or file name");
+  }
+
+  // ---------- mouse ----------
+  els.forEach(function (el, i) {
+    el.addEventListener("mousedown", function (e) {
+      act = i;
+      var row = e.target.closest(".nc-row[data-i]");
+      if (row) panels[i].sel = +row.getAttribute("data-i");
+      renderAll();
+      e.preventDefault();
+      cmd.focus();
+    });
+    el.addEventListener("dblclick", function (e) { if (e.target.closest(".nc-row[data-i]")) open(); });
+    el.addEventListener("wheel", function (e) {
+      var p = panels[i];
+      p.sel = Math.max(0, Math.min(entries(p.path).length - 1, p.sel + (e.deltaY > 0 ? 3 : -3)));
+      render(i);
+      e.preventDefault();
+    }, { passive: false });
+  });
+  document.querySelectorAll(".fkeybar [data-f]").forEach(function (b) {
+    b.addEventListener("click", function () { FKEYS[b.getAttribute("data-f")](); });
+  });
+  document.querySelectorAll(".nc-top [data-act]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      var x = a.getAttribute("data-act");
+      if (x === "left") act = 0;
+      else if (x === "right") act = 1;
+      else if (x === "help") return help();
+      else if (x === "palette") return FKEYS.F9();
+      else if (x === "term" && window.Ember && Ember.terminal) return Ember.terminal.toggle();
+      renderAll();
+    });
+  });
+
+  addEventListener("resize", renderAll);
+  renderAll();
+  cmd.focus();
+})();
+</script>
+<script src="../ember.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+/* Ember — a tiny retro-terminal CSS kit. Generated from palette.toml; edit that, not this. */
+:root {
+  --bg: #121212; --surface: #1a1a1a; --surface2: #252525; --border: #3a3a3a;
+  --fg: #d6d6d6; --muted: #8a8a8a;
+  --accent: #ff7a00; --accent-alt: #ffa04d; --accent-dim: #7a3800;
+  --red: #f04444; --green: #9ccf6a; --yellow: #ffd166; --blue: #6fb3d2;
+  --magenta: #d08ac0; --cyan: #6fd3c2;
+  --radius: 0; --gap: 16px;
+  --font: "VT323", "IBM Plex Mono", "Cascadia Code", "Hack", "DejaVu Sans Mono", ui-monospace, monospace;
+  --mono: var(--font);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: dark; }
+body {
+  margin: 0; color: var(--fg); font: 15px/1.6 var(--font);
+  background-color: var(--bg);
+  /* circuit-board pattern (tools/circuit.py); add class "plain" to <body> to turn off */
+  background-image: url("circuit.svg");
+  background-attachment: fixed;
+}
+body.plain { background-image: none; }
+/* solid reading area on top of the circuit background */
+.panel { background: var(--bg); box-shadow: 0 0 0 1px var(--surface2); }
+::selection { background: var(--accent); color: var(--bg); }
+
+/* Typography */
+h1, h2, h3, h4 { line-height: 1.25; margin: 1.5em 0 .5em; font-weight: 700; color: var(--accent);
+                 text-transform: uppercase; letter-spacing: .06em; }
+h1 { font-size: 1.9rem; } h2 { font-size: 1.35rem; } h3 { font-size: 1.1rem; } h4 { font-size: 1rem; }
+h2::before { content: "## "; color: var(--muted); }
+p { margin: 0 0 1em; }
+a { color: var(--accent-alt); text-decoration: underline dotted; text-underline-offset: 3px; }
+a:hover { background: var(--accent); color: var(--bg); text-decoration: none; }
+small, .muted { color: var(--muted); }
+.accent { color: var(--accent); }
+hr { border: 0; border-top: 1px dashed var(--border); margin: 2em 0; }
+code { font: inherit; color: var(--accent-alt); }
+code::before, code::after { content: "`"; color: var(--muted); }
+pre { font: 14px/1.5 var(--mono); background: var(--surface); border: 1px solid var(--border); padding: 14px 16px; overflow-x: auto; }
+pre code::before, pre code::after { content: none; }
+pre code { color: var(--fg); }
+blockquote { margin: 0 0 1em; padding: .25em 1em; border-left: 2px solid var(--accent); color: var(--muted); }
+blockquote::before { content: "> "; color: var(--accent); }
+kbd { font: inherit; color: var(--bg); background: var(--fg); padding: 0 .4em; }
+/* solid block cursor, like overwrite (Insert) mode */
+.cursor::after { content: ""; display: inline-block; width: .6em; height: 1.1em; margin-left: 4px; vertical-align: text-bottom; background: var(--accent); }
+.prompt::before { content: "$ "; color: var(--accent); }
+
+/* Layout */
+.container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 var(--gap); }
+.container-sm { max-width: 760px; }
+.container-fluid { max-width: none; }
+.row { display: flex; flex-wrap: wrap; gap: var(--gap); }
+.row > * { flex: 1 1 0; min-width: 0; }
+.grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.stack > * + * { margin-top: var(--gap); }
+.cluster { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+@media (max-width: 640px) { .row { flex-direction: column; } }
+
+/* Buttons: [ LIKE THIS ] */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; font: 700 14px/1 var(--font);
+  text-transform: uppercase; letter-spacing: .08em;
+  padding: 9px 14px; border: 1px solid var(--accent); background: transparent; color: var(--accent);
+  cursor: pointer; text-decoration: none; border-radius: 0;
+}
+.btn::before { content: "["; } .btn::after { content: "]"; }
+.btn:hover { background: var(--accent); color: var(--bg); }
+.btn:focus-visible { outline: 1px dashed var(--accent-alt); outline-offset: 3px; }
+.btn-primary { background: var(--accent); color: var(--bg); }
+.btn-primary:hover { background: var(--accent-alt); border-color: var(--accent-alt); }
+.btn-outline { border-style: dashed; }
+.btn-ghost { border-color: transparent; color: var(--accent-alt); }
+.btn-ghost:hover { border-color: var(--accent); }
+.btn-danger { border-color: var(--red); color: var(--red); }
+.btn-danger:hover { background: var(--red); color: var(--bg); }
+.btn-sm { padding: 5px 8px; font-size: 12px; }
+.btn-lg { padding: 13px 20px; font-size: 16px; }
+.btn:disabled { opacity: .4; cursor: not-allowed; background: transparent; color: var(--muted); border-color: var(--border); }
+
+/* Forms */
+label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.input, input[type=text], input[type=email], input[type=password], input[type=search], select, textarea {
+  width: 100%; font: 15px var(--font); color: var(--accent-alt); background: var(--bg); caret-color: var(--accent);
+  border: 1px solid var(--border); border-radius: 0; padding: 9px 12px;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: .7; }
+input[type=checkbox], input[type=radio], input[type=range] { accent-color: var(--accent); }
+.check { display: flex; align-items: center; gap: 8px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--fg); font-size: 15px; }
+.field { margin-bottom: var(--gap); }
+.hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+/* Cards: bordered panels, accent ones use a DOS-style double border */
+.card { background: var(--surface); border: 1px solid var(--border); padding: 20px; }
+.card > :first-child { margin-top: 0; }
+.card > :last-child { margin-bottom: 0; }
+.card-accent { border: 3px double var(--accent); }
+
+/* Alerts */
+.alert { padding: 10px 14px; border: 1px solid; margin-bottom: 12px; background: var(--bg); }
+.alert-info    { border-color: var(--blue);   color: var(--blue); }
+.alert-success { border-color: var(--green);  color: var(--green); }
+.alert-warning { border-color: var(--accent); color: var(--accent); }
+.alert-danger  { border-color: var(--red);    color: var(--red); }
+
+/* Badges */
+.badge { display: inline-block; font: 700 12px/1 var(--font); padding: 4px 6px; background: var(--surface2); color: var(--fg); text-transform: uppercase; letter-spacing: .06em; }
+.badge-accent { background: var(--accent); color: var(--bg); }
+.badge-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px dashed var(--border); }
+th { color: var(--muted); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; border-bottom: 1px solid var(--accent); }
+tbody tr:hover { background: var(--accent); color: var(--bg); }
+tbody tr:hover * { color: var(--bg) !important; }
+
+/* Nav */
+.nav { display: flex; gap: 4px; align-items: center; padding: 8px var(--gap); background: var(--surface); border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: .06em; }
+.nav a { color: var(--muted); text-decoration: none; padding: 4px 10px; }
+.nav a:hover { color: var(--bg); background: var(--accent); }
+.nav a.active { color: var(--bg); background: var(--accent); }
+.nav .brand { color: var(--accent); font-weight: 700; margin-right: auto; }
+.nav .brand:hover { background: none; color: var(--accent-alt); }
+
+/* Hero: text beside an illustration */
+.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 32px; align-items: center; }
+.hero img { width: 100%; height: auto; display: block; }
+@media (max-width: 800px) { .hero { grid-template-columns: 1fr; } }
+
+/* ---------------------------------------------------------------
+   DOS-style menu bar: <nav class="menubar">. Needs ember.js for
+   F-key shortcuts and dropdowns; links work without it.
+   --------------------------------------------------------------- */
+.menubar {
+  position: sticky; top: 0; z-index: 50; display: flex; align-items: stretch; gap: 2px;
+  height: 40px; padding: 0 8px; background: var(--surface); border-bottom: 1px solid var(--accent);
+  text-transform: uppercase; letter-spacing: .06em; font-size: 14px;
+}
+.menubar .brand { display: flex; align-items: center; padding: 0 12px 0 4px; color: var(--accent); font-weight: 700; text-decoration: none; margin-right: 8px; }
+.menubar .brand:hover { background: none; color: var(--accent-alt); }
+.menubar .spacer { flex: 1; }
+.menu { position: relative; display: flex; }
+.menu > a, .menu > button {
+  display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 0; background: none;
+  font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--fg); text-decoration: none; cursor: pointer;
+}
+.menu > a:hover, .menu > button:hover, .menu.open > button, .menu > a.active { background: var(--accent); color: var(--bg); }
+.menu > a:focus-visible, .menu > button:focus-visible { outline: 1px dashed var(--accent-alt); outline-offset: -4px; }
+.fkey { font-size: 11px; color: var(--accent); border: 1px solid currentColor; padding: 1px 4px; line-height: 1.2; }
+.menu > a:hover .fkey, .menu > button:hover .fkey, .menu.open > button .fkey, .menu > a.active .fkey { color: var(--bg); }
+.menu-list {
+  display: none; position: absolute; top: 100%; left: 0; min-width: 230px; margin: 0; padding: 4px; list-style: none;
+  background: var(--surface); border: 3px double var(--accent); box-shadow: 6px 6px 0 rgb(0 0 0 / .6);
+  text-transform: none; letter-spacing: 0;
+}
+.menu.open .menu-list { display: block; }
+.menu-list a { display: flex; justify-content: space-between; gap: 16px; padding: 4px 10px; color: var(--fg); text-decoration: none; }
+.menu-list a:hover, .menu-list a:focus { background: var(--accent); color: var(--bg); outline: none; }
+.menu-list a small { color: inherit; opacity: .6; }
+.menu-list hr { margin: 4px 0; border-top: 1px solid var(--border); }
+
+/* ---------------------------------------------------------------
+   Status bar: <footer class="statusbar">, Vim/tmux style.
+   ember.js fills [data-sb="section|scroll|clock|file"].
+   --------------------------------------------------------------- */
+.statusbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; height: 26px;
+  background: var(--surface); border-top: 1px solid var(--border); font-size: 13px; line-height: 26px; white-space: nowrap;
+}
+.statusbar > * { padding: 0 12px; overflow: hidden; text-overflow: ellipsis; }
+.statusbar .sb-mode { background: var(--accent); color: var(--bg); font-weight: 700; letter-spacing: .08em; }
+.statusbar .sb-seg { border-right: 1px solid var(--border); color: var(--muted); }
+.statusbar .sb-strong { color: var(--fg); }
+.statusbar .spacer { flex: 1; padding: 0; }
+.statusbar .sb-right { border-left: 1px solid var(--border); color: var(--muted); }
+.statusbar .sb-right b { color: var(--accent); font-weight: 400; }
+.statusbar.static { position: static; }
+body:has(> .statusbar:not(.static)) { padding-bottom: 26px; }
+@media (max-width: 700px) { .statusbar .hide-sm { display: none; } }
+
+/* ---------------------------------------------------------------
+   Command palette (created by ember.js; open with Ctrl+K or /)
+   --------------------------------------------------------------- */
+.palette { position: fixed; inset: 0; z-index: 100; display: none; background: rgb(0 0 0 / .35); }
+.palette.open { display: block; }
+.palette-box {
+  width: min(640px, calc(100% - 32px)); margin: 4px auto 0; background: var(--surface);
+  border: 3px double var(--accent); box-shadow: 8px 8px 0 rgb(0 0 0 / .6);
+}
+.palette-input { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.palette-input span { color: var(--accent); font-weight: 700; }
+.palette-input input { border: 0 !important; box-shadow: none !important; padding: 4px 0; background: transparent; font-size: 16px; }
+.palette-list { list-style: none; margin: 0; padding: 4px; max-height: 50vh; overflow-y: auto; }
+.palette-list li { display: flex; justify-content: space-between; gap: 16px; padding: 6px 10px; cursor: pointer; }
+.palette-list li small { color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; align-self: center; }
+.palette-list li.active { background: var(--accent); color: var(--bg); }
+.palette-list li.active small { color: var(--bg); opacity: .7; }
+.palette-list mark { background: none; color: var(--accent-alt); text-decoration: underline; }
+.palette-list li.active mark { color: var(--bg); }
+.palette-empty { padding: 10px 14px; color: var(--muted); }
+.palette-foot { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+.palette-foot .spacer { flex: 1; }
+.palette-foot button { font: inherit; color: var(--muted); background: none; border: 1px solid var(--border); padding: 2px 8px; cursor: pointer; }
+.palette-foot button b { color: var(--accent); }
+.palette-foot button:hover, .palette-foot button.on { border-color: var(--accent); color: var(--fg); }
+.palette-sw { display: inline-block; width: 12px; height: 12px; margin-right: 10px; vertical-align: -1px; border: 1px solid var(--border); }
+
+/* ---------------------------------------------------------------
+   Command center: search box in the middle of the menu bar
+   --------------------------------------------------------------- */
+.cmdcenter {
+  align-self: center; display: flex; align-items: center; gap: 10px; width: min(440px, 34vw); height: 28px;
+  margin: 0 auto; padding: 0 10px; background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+  font: inherit; font-size: 13px; text-transform: none; letter-spacing: 0; cursor: pointer;
+}
+.cmdcenter:hover, .cmdcenter:focus-visible { border-color: var(--accent); color: var(--fg); outline: none; }
+.cmdcenter .icon { color: var(--accent); }
+.cmdcenter [data-cc-label] { flex: 1; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmdcenter kbd { font-size: 11px; }
+@media (max-width: 900px) { .cmdcenter { display: none; } }
+
+/* ---------------------------------------------------------------
+   Editor tabs + breadcrumbs: <div data-tabs class="tabs"> / <nav data-crumbs class="crumbs">
+   --------------------------------------------------------------- */
+.editor-head { position: sticky; top: 40px; z-index: 20; background: var(--bg); }
+.tabs { display: flex; overflow-x: auto; scrollbar-width: none; background: var(--surface); border-bottom: 1px solid var(--border); }
+.tab {
+  display: flex; flex: none; align-items: center; gap: 8px; height: 34px; padding: 0 6px 0 12px;
+  border-right: 1px solid var(--border); border-top: 2px solid transparent; color: var(--muted);
+  text-decoration: none; white-space: nowrap; font-size: 13px;
+}
+.tab:hover { background: var(--surface2); color: var(--fg); }
+.tab.active { background: var(--bg); color: var(--fg); border-top-color: var(--accent); margin-bottom: -1px; }
+.tab.preview { font-style: italic; }
+.tab-ic { color: var(--accent); }
+.tab-x { display: grid; place-items: center; width: 20px; height: 20px; color: transparent; font-style: normal; }
+.tab:hover .tab-x, .tab.active .tab-x { color: var(--muted); }
+.tab .tab-x:hover { background: var(--surface2); color: var(--fg); }
+.crumbs { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 14px; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--surface2); }
+.crumbs a { color: var(--muted); text-decoration: none; }
+.crumbs a:hover { background: none; color: var(--fg); }
+.crumbs .sep { opacity: .5; }
+.crumb-cur { color: var(--fg); }
+.crumb-drop { position: relative; }
+.crumb-drop summary { cursor: pointer; list-style: none; }
+.crumb-drop summary::-webkit-details-marker { display: none; }
+.crumb-drop summary::after { content: " ▾"; font-size: 10px; }
+.crumb-drop summary:hover, .crumb-drop[open] summary { color: var(--fg); }
+.crumb-drop[open] .menu-list { display: block; top: calc(100% + 6px); z-index: 30; }
+.crumbs .menu-list a { color: var(--fg); }
+.crumbs .menu-list a:hover, .crumbs .menu-list a:focus { background: var(--accent); color: var(--bg); }
+
+/* ---------------------------------------------------------------
+   Terminal panel (created by ember.js; Ctrl+` or [data-terminal])
+   --------------------------------------------------------------- */
+.term {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; height: 40vh; display: none; flex-direction: column;
+  background: var(--bg); border-top: 1px solid var(--accent); box-shadow: 0 -10px 0 rgb(0 0 0 / .25);
+}
+body:has(> .statusbar:not(.static)) .term { bottom: 26px; }
+.term.open { display: flex; }
+body.term-open { padding-bottom: calc(40vh + 26px); }
+.term-head { display: flex; align-items: stretch; height: 28px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: 12px; }
+.term-tab { display: flex; align-items: center; padding: 0 14px; background: var(--bg); color: var(--fg); border-top: 2px solid var(--accent); letter-spacing: .1em; }
+.term-hint { flex: 1; padding: 0 14px; line-height: 28px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.term-hint b { color: var(--accent); font-weight: 400; }
+.term-x { padding: 0 14px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 16px; cursor: pointer; }
+.term-x:hover { background: var(--accent); color: var(--bg); }
+.term-body { flex: 1; overflow-y: auto; padding: 8px 14px; font-size: 14px; line-height: 1.5; }
+.term-log > div { white-space: pre-wrap; word-break: break-word; }
+.term-line { display: flex; margin: 0; font-size: 14px; font-weight: 400; color: var(--fg); text-transform: none; letter-spacing: 0; }
+.term-prompt { color: var(--accent); white-space: pre; }
+.term-line input { flex: 1; padding: 0; border: 0 !important; box-shadow: none !important; background: transparent; color: var(--fg); font-size: 14px; }
+.term .ok { color: var(--green); } .term .err { color: var(--red); } .term .dim { color: var(--muted); } .term .hi { color: var(--accent); }
+.term-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(20ch, 1fr)); }
+.term-sw { display: inline-block; width: 2ch; height: 1em; margin-right: 1ch; vertical-align: -2px; }
+.statusbar .sb-btn { border: 0; border-left: 1px solid var(--border); background: none; font: inherit; color: var(--muted); cursor: pointer; }
+.statusbar .sb-btn:hover { background: var(--accent); color: var(--bg); }
+
+/* ---------------------------------------------------------------
+   F-key bar (Norton Commander style) and titled boxes
+   <nav class="fkeybar"><button><b>1</b><span>Help</span></button>…
+   <div class="box"><span class="box-title">C:\</span>…</div>
+   --------------------------------------------------------------- */
+.fkeybar { display: flex; height: 24px; line-height: 24px; font-size: 14px; background: var(--bg); }
+.fkeybar > * {
+  display: flex; flex: 1; min-width: 0; padding: 0; border: 0; background: none;
+  font: inherit; color: var(--fg); text-align: left; white-space: nowrap; cursor: pointer;
+}
+.fkeybar b { padding: 0 2px 0 8px; font-weight: 400; }
+.fkeybar span { flex: 1; overflow: hidden; padding: 0 4px; background: var(--accent); color: var(--bg); }
+.fkeybar > *:hover span { background: var(--accent-alt); }
+.fkeybar > *:disabled span { background: var(--surface2); color: var(--muted); }
+.box { position: relative; padding: 14px 12px 10px; border: 3px double var(--accent); --box-bg: var(--bg); background: var(--box-bg); }
+.box-title { position: absolute; top: -.85em; left: 50%; transform: translateX(-50%); padding: 0 8px; background: var(--box-bg); color: var(--accent); white-space: nowrap; line-height: 1.5; }
+.box-title.left { left: 12px; transform: none; }
