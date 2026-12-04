@@ -112,7 +112,7 @@
 
   /* ================= command palette ================= */
   var MODES = { ">": "Command", "#": "Section", "@": "Page", ":": "Color" };
-  var COLORS = ["bg", "surface", "surface2", "border", "fg", "accent", "accent-alt",
+  var COLORS = ["bg", "surface", "border", "fg", "accent", "accent-alt",
                 "red", "green", "yellow", "blue", "link-hover", "selection", "border-control", "fg2"];
 
   var pal = doc.createElement("div");
