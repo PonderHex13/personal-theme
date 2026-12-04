@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FORGE docs</title>
+<link rel="stylesheet" href="forge.css">
+<style>
+  /* docs-page layout only */
+  /* content column centred on the screen; sidebar sits in the left margin */
+  .docs { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 1080px) minmax(220px, 1fr); gap: 10px; margin: 0 auto; padding: 0 var(--gap); }
+  .docs > .side { justify-self: end; width: 180px; }
+  .side { position: sticky; top: 58px; height: calc(100vh - 88px); overflow-y: auto; padding: 24px 0; }
+  section { scroll-margin-top: 130px; }
+  .editor-head { margin: -8px -40px 16px; }
+  main { padding: 8px 40px 80px; min-width: 0; }
+  section { padding-top: 16px; }
+  .demo { border: 1px solid var(--border); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; padding: 24px; margin-top: 16px; }
+  .demo + pre { margin-top: 0; border-radius: 0 0 var(--radius) var(--radius); position: relative; }
+  .copy { position: absolute; top: 8px; right: 8px; }
+  .sw { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+  .sw div { height: 56px; }
+  .sw p { margin: 6px 10px; font: 12px/1.4 var(--mono); color: var(--muted); }
+  .sw b { color: var(--fg); font-weight: 600; }
+  .demo .row > div:not(.card) { background: var(--surface2); border-radius: 0; padding: 10px; text-align: center; font-size: 14px; }
+  /* too narrow for a centred column plus sidebar: sidebar and content side by side */
+  @media (max-width: 1251px) { .docs { grid-template-columns: 220px minmax(0, 1fr); } }
+  @media (max-width: 800px) { .docs { grid-template-columns: 1fr; } .side { display: none; } }
+  /* sidebar as a panel next to the content */
+  .docs { column-gap: 0; }
+  .docs > .side { width: 220px; background: var(--surface); border-left: 1px solid var(--border); padding: 8px 0 24px; }
+  /* IDE-style tree: groups are folders, links are files */
+  .tree { font-size: 13px; }
+  .tree details + details { margin-top: 4px; }
+  .tree summary { display: flex; align-items: center; gap: 6px; padding: 5px 12px; cursor: pointer; list-style: none; user-select: none; }
+  .tree summary::-webkit-details-marker { display: none; }
+  .tree summary:hover { background: var(--surface2); }
+  .tree summary::before { content: ""; flex: none; width: 12px; height: 12px; background: var(--muted); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M6 4l4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat; transition: transform var(--t); }
+  .tree details[open] > summary::before { transform: rotate(90deg); }
+  .tree h4 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg); }
+  .tree h4::before { content: ""; flex: none; width: 15px; height: 15px; background: var(--fg2); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M1.5 3.5h4.2l1.6 1.6h7.2v7.4h-13z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .tree details[open] > summary h4::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M1.5 12.5v-9h4.2l1.6 1.6h6.2v2'/%3E%3Cpath d='M1.5 12.5l2-5.4h11.5l-2 5.4z'/%3E%3C/svg%3E"); }
+  .tree a { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 43px; border: 0; color: var(--fg2); text-decoration: none; white-space: nowrap;
+             background: linear-gradient(var(--border), var(--border)) 17px 0 / 1px 100% no-repeat; }
+  .tree a::before { content: ""; flex: none; width: 13px; height: 13px; background: var(--muted); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M3.5 1.5h6l3 3v10h-9z'/%3E%3Cpath d='M9.5 1.5v3h3'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .tree a:hover { color: var(--fg); background-color: var(--surface2); }
+  .tree a.active { color: var(--fg); background-color: var(--bg); box-shadow: inset 2px 0 0 var(--accent); }
+  .tree a.active::before { background: var(--accent); }
+</style>
+</head>
+<body>
+
+<nav class="menubar menubar-spec" aria-label="Main">
+  <a class="brand" href="#intro">FORGE <small>REV 03</small></a>
+  <div class="menu"><button data-key="F1" data-palette><span class="fkey">F1</span>Help</button></div>
+  <div class="menu">
+    <button data-key="F2"><span class="fkey">F2</span>Start</button>
+    <ul class="menu-list">
+      <li><a href="#intro">Introduction</a></li>
+      <li><a href="#colors">Colors</a></li>
+      <li><a href="#typography">Typography</a></li>
+      <li><hr></li>
+      <li><a href="#containers">Containers</a></li>
+      <li><a href="#grid">Rows &amp; grid</a></li>
+    </ul>
+  </div>
+  <div class="menu">
+    <button data-key="F3"><span class="fkey">F3</span>Components</button>
+    <ul class="menu-list">
+      <li><a href="#buttons">Buttons</a></li>
+      <li><a href="#forms">Forms</a></li>
+      <li><a href="#cards">Cards</a></li>
+      <li><a href="#alerts">Alerts</a></li>
+      <li><a href="#badges">Badges</a></li>
+      <li><a href="#tables">Tables</a></li>
+      <li><hr></li>
+      <li><a href="#menubar">Menu bar</a></li>
+      <li><a href="#palette">Command palette</a></li>
+      <li><a href="#statusbar">Status bar</a></li>
+      <li><a href="#tabs">Tabs &amp; breadcrumbs</a></li>
+      <li><a href="#fkeybar">Key bar &amp; boxes</a></li>
+    </ul>
+  </div>
+  <div class="menu">
+    <button data-key="F4"><span class="fkey">F4</span>Examples</button>
+    <ul class="menu-list">
+      <li><a href="examples/login.html">Sign in <small>login.html</small></a></li>
+      <li><a href="examples/dashboard.html">Dashboard <small>dashboard.html</small></a></li>
+      <li><a href="examples/blog.html">Blog post <small>blog.html</small></a></li>
+      <li><a href="examples/settings.html">Settings <small>settings.html</small></a></li>
+    </ul>
+  </div>
+  <button class="cmdcenter" data-palette aria-label="Search (Ctrl+K)"><span class="icon">⌕</span><span data-cc-label>forge — docs</span><kbd>Ctrl K</kbd></button>
+  <div class="readout"><span>Components <b>12</b></span><span>Examples <b>4</b></span><b data-sb="clock"></b></div>
+</nav>
+
+<div class="docs">
+<aside class="side tree" aria-label="Contents">
+  <details open>
+    <summary><h4>Getting started</h4></summary>
+    <a href="#intro">Introduction</a>
+    <a href="#colors">Colors</a>
+    <a href="#typography">Typography</a>
+  </details>
+  <details open>
+    <summary><h4>Layout</h4></summary>
+    <a href="#containers">Containers</a>
+    <a href="#grid">Rows &amp; grid</a>
+  </details>
+  <details open>
+    <summary><h4>Components</h4></summary>
+    <a href="#buttons">Buttons</a>
+    <a href="#forms">Forms</a>
+    <a href="#cards">Cards</a>
+    <a href="#alerts">Alerts</a>
+    <a href="#badges">Badges</a>
+    <a href="#tables">Tables</a>
+    <a href="#nav">Navbar</a>
+  </details>
+  <details open>
+    <summary><h4>Navigation</h4></summary>
+    <a href="#menubar">Menu bar</a>
+    <a href="#palette">Command palette</a>
+    <a href="#statusbar">Status bar</a>
+    <a href="#tabs">Tabs &amp; breadcrumbs</a>
+    <a href="#fkeybar">Key bar &amp; boxes</a>
+  </details>
+  <details open>
+    <summary><h4>Examples</h4></summary>
+    <a href="#examples">Example pages</a>
+  </details>
+</aside>
+
+<main class="panel numbered">
+<div class="editor-head">
+  <div class="tabs" data-tabs></div>
+  <nav class="crumbs" data-crumbs="forge / docs" aria-label="Breadcrumb"></nav>
+</div>
+
+<section id="intro">
+  <div class="hero">
+  <div>
+  <h1 class="cursor">FORGE</h1>
+  <p class="muted">An industrial CSS kit: burnt orange and steel blue on graphite, one monospace font. One stylesheet, no JavaScript, no build step needed to use it.</p>
+  <p>Include the stylesheet in any page:</p>
+  <pre><code>&lt;link rel="stylesheet" href="forge.css"&gt;</code></pre>
+  </div>
+  <img src="pc.svg" alt="Wireframe of a water-cooled desktop PC">
+  </div>
+  <p>Add <code>.cursor</code> to any element for a solid block cursor. The blueprint-grid background can be turned off with <code>&lt;body class="plain"&gt;</code>.</p>
+  <p>Every colour is a CSS variable, e.g. <code>var(--accent)</code> or <code>var(--forge-orange)</code>, so you can use them in your own styles. Copy the <code>fonts/</code> folder next to the stylesheet; it holds Noto Sans Mono with full č š ž ć đ support.</p>
+</section>
+
+<section id="colors">
+  <h2>Colors</h2>
+  <p>Defined in <code>forge-design-system.md</code>. Orange is for primary actions and focus, blue for links and secondary actions; status colours always come with a label or icon.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
+    <div class="sw"><div style="background:var(--bg)"></div><p><b>--bg</b><br>Obsidian · #0C0E10</p></div>
+    <div class="sw"><div style="background:var(--surface)"></div><p><b>--surface</b><br>Graphite · #191D21</p></div>
+    <div class="sw"><div style="background:var(--border)"></div><p><b>--border</b><br>Steel · #30383E</p></div>
+    <div class="sw"><div style="background:var(--border-control)"></div><p><b>--border-control</b><br>Steel light · #5F6B73</p></div>
+    <div class="sw"><div style="background:var(--fg)"></div><p><b>--fg</b><br>Text · #E7EAEC</p></div>
+    <div class="sw"><div style="background:var(--fg2)"></div><p><b>--fg2</b><br>Text secondary · #A0A9AF</p></div>
+    <div class="sw"><div style="background:var(--muted)"></div><p><b>--muted</b><br>Text muted · #87949D</p></div>
+    <div class="sw"><div style="background:var(--accent)"></div><p><b>--accent</b><br>Burnt orange · #D97835</p></div>
+    <div class="sw"><div style="background:var(--accent-alt)"></div><p><b>--accent-alt</b><br>Orange hover · #E58A48</p></div>
+    <div class="sw"><div style="background:var(--accent-dim)"></div><p><b>--accent-dim</b><br>Selection · #55331F</p></div>
+    <div class="sw"><div style="background:var(--blue)"></div><p><b>--blue</b><br>Steel blue · #5596B5</p></div>
+    <div class="sw"><div style="background:var(--link-hover)"></div><p><b>--link-hover</b><br>Blue hover · #70B7CE</p></div>
+    <div class="sw"><div style="background:var(--green)"></div><p><b>--green</b><br>Success · #55B86A</p></div>
+    <div class="sw"><div style="background:var(--yellow)"></div><p><b>--yellow</b><br>Warning · #E6C75A</p></div>
+    <div class="sw"><div style="background:var(--red)"></div><p><b>--red</b><br>Error · #DA6258</p></div>
+  </div>
+</section>
+
+<section id="typography">
+  <h2>Typography</h2>
+  <p>Plain HTML elements are styled by default, no classes needed.</p>
+  <div class="demo">
+    <h3 style="margin-top:0">Heading three</h3>
+    <p>Body text with a <a href="#">link</a>, some <code>inline code</code>, a <kbd>Ctrl</kbd> + <kbd>K</kbd> shortcut and <span class="accent">accent text</span>.</p>
+    <p class="muted">Muted text for secondary information.</p>
+    <blockquote>A blockquote with an orange rule.</blockquote>
+    <p lang="sl">Slovenščina: Čeprav je žična povezava šibka, so vse naprave še dosegljive. Đurđa je preverila 12 strežnikov.</p>
+  </div>
+</section>
+
+<section id="containers">
+  <h2>Containers</h2>
+  <p>Containers center your content and add side padding. Pick a width:</p>
+  <table>
+    <thead><tr><th>Class</th><th>Max width</th></tr></thead>
+    <tbody>
+      <tr><td><code>.container</code></td><td>1100px</td></tr>
+      <tr><td><code>.container .container-sm</code></td><td>720px (good for reading)</td></tr>
+      <tr><td><code>.container .container-fluid</code></td><td>full width</td></tr>
+    </tbody>
+  </table>
+  <div class="demo">
+    <div class="container container-sm"><div class="card">Content inside a small container</div></div>
+  </div>
+</section>
+
+<section id="grid">
+  <h2>Rows &amp; grid</h2>
+  <p><code>.row</code> splits children into equal columns (stacks on phones). <code>.grid</code> wraps cards automatically.</p>
+  <div class="demo">
+    <div class="row">
+      <div>One</div>
+      <div>Two</div>
+      <div>Three</div>
+    </div>
+  </div>
+  <div class="demo">
+    <div class="grid">
+      <div class="card">Card A</div>
+      <div class="card">Card B</div>
+      <div class="card">Card C</div>
+      <div class="card">Card D</div>
+    </div>
+  </div>
+</section>
+
+<section id="buttons">
+  <h2>Buttons</h2>
+  <div class="demo">
+    <div class="cluster">
+      <button class="btn btn-primary">Primary</button>
+      <button class="btn">Default</button>
+      <button class="btn btn-outline">Outline</button>
+      <button class="btn btn-ghost">Ghost</button>
+      <button class="btn btn-danger">Delete</button>
+      <button class="btn" disabled>Disabled</button>
+    </div>
+  </div>
+  <h4>Sizes</h4>
+  <div class="demo">
+    <div class="cluster">
+      <button class="btn btn-primary btn-sm">Small</button>
+      <button class="btn btn-primary">Normal</button>
+      <button class="btn btn-primary btn-lg">Large</button>
+    </div>
+  </div>
+</section>
+
+<section id="forms">
+  <h2>Forms</h2>
+  <div class="demo">
+    <form class="container-sm" style="margin:0" onsubmit="return false">
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="you@example.com">
+        <div class="hint">We'll never share it.</div>
+      </div>
+      <div class="field">
+        <label for="topic">Topic</label>
+        <select id="topic"><option>General</option><option>Bug</option></select>
+      </div>
+      <div class="field">
+        <label for="msg">Message</label>
+        <textarea id="msg" rows="3"></textarea>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" checked> Remember me</label>
+      </div>
+      <button class="btn btn-primary">Send</button>
+    </form>
+  </div>
+</section>
+
+<section id="cards">
+  <h2>Cards</h2>
+  <div class="demo">
+    <div class="row">
+      <div class="card" style="text-align:left">
+        <h3>Plain card</h3>
+        <p class="muted">A surface for grouping content.</p>
+        <button class="btn btn-sm">Action</button>
+      </div>
+      <div class="card card-accent" style="text-align:left">
+        <h3>Accent card</h3>
+        <p class="muted">Orange top border for emphasis.</p>
+        <button class="btn btn-primary btn-sm">Action</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="alerts">
+  <h2>Alerts</h2>
+  <div class="demo">
+    <div class="alert alert-info">Something you should know.</div>
+    <div class="alert alert-success">It worked.</div>
+    <div class="alert alert-warning">Check this first.</div>
+    <div class="alert alert-danger">Something broke.</div>
+  </div>
+</section>
+
+<section id="badges">
+  <h2>Badges</h2>
+  <div class="demo">
+    <div class="cluster">
+      <span class="badge">Default</span>
+      <span class="badge badge-accent">New</span>
+      <span class="badge badge-outline">Beta</span>
+    </div>
+  </div>
+</section>
+
+<section id="tables">
+  <h2>Tables</h2>
+  <div class="demo">
+    <table>
+      <thead><tr><th>App</th><th>File</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>KDE Plasma</td><td><code>Forge.colors</code></td><td><span class="badge">todo</span></td></tr>
+        <tr><td>VS Code</td><td><code>forge.json</code></td><td><span class="badge">todo</span></td></tr>
+        <tr><td>Web</td><td><code>forge.css</code></td><td><span class="badge badge-accent">ready</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="nav">
+  <h2>Navbar</h2>
+  <div class="demo" style="padding:0;overflow:hidden">
+    <nav class="nav" style="border-bottom:0">
+      <a class="brand" href="#">Brand</a>
+      <a class="active" href="#">Home</a>
+      <a href="#">Projects</a>
+      <a href="#">About</a>
+    </nav>
+  </div>
+</section>
+
+<section id="menubar">
+  <h2>Menu bar</h2>
+  <p>A menu bar that sticks to the top. Each item can have a shortcut key: give it <code>data-key="F2"</code> and pressing <kbd>F2</kbd> opens it; the key shows as a small hint. Use <kbd>↑</kbd> <kbd>↓</kbd> to move inside a menu, <kbd>←</kbd> <kbd>→</kbd> to switch menus, <kbd>Esc</kbd> to close. Plain links work too. Needs <code>forge.js</code>.</p>
+  <p class="muted">Avoid F5 (reload), F11 (full screen) and F12 (dev tools); browsers keep those.</p>
+  <div class="demo" style="padding:0 0 140px">
+    <nav class="menubar" style="position:static" aria-label="Demo">
+      <a class="brand" href="#menubar">APP</a>
+      <div class="menu">
+        <button><span class="fkey">F6</span>File</button>
+        <ul class="menu-list">
+          <li><a href="#menubar">New <small>^N</small></a></li>
+          <li><a href="#menubar">Open… <small>^O</small></a></li>
+          <li><hr></li>
+          <li><a href="#menubar">Quit <small>^Q</small></a></li>
+        </ul>
+      </div>
+      <div class="menu"><a href="#menubar"><span class="fkey">F7</span>View</a></div>
+    </nav>
+  </div>
+</section>
+
+<section id="palette">
+  <h2>Command palette</h2>
+  <p>Click the search box in the middle of the menu bar, or press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>/</kbd>. It opens at the top center, like VS Code, and searches every section, page and command automatically. Start with a prefix to narrow it down:</p>
+  <table>
+    <thead><tr><th>Prefix</th><th>Searches</th></tr></thead>
+    <tbody>
+      <tr><td><code>&gt;</code></td><td>Commands (background, tabs…)</td></tr>
+      <tr><td><code>#</code></td><td>Sections on this page</td></tr>
+      <tr><td><code>@</code></td><td>Other pages</td></tr>
+      <tr><td><code>:</code></td><td>Palette colors; Enter copies the hex value</td></tr>
+    </tbody>
+  </table>
+  <p>Add the search box with <code>&lt;button class="cmdcenter" data-palette&gt;</code>. A button with <code>data-palette="&gt;"</code> opens it with a prefix. Add your own commands from JavaScript:</p>
+  <pre><code>Forge.commands.push({ title: "Say hi", group: "Action", run: () =&gt; alert("hi") });</code></pre>
+  <div class="demo">
+    <div class="cluster">
+      <button class="btn btn-primary" data-palette>Open palette</button>
+      <button class="btn" data-palette="&gt;">Commands</button>
+      <button class="btn" data-palette=":">Colors</button>
+    </div>
+  </div>
+</section>
+
+<section id="statusbar">
+  <h2>Status bar</h2>
+  <p>A Vim/tmux-style bar fixed to the bottom of the screen (see below). <code>forge.js</code> fills in elements marked <code>data-sb="file"</code>, <code>"section"</code>, <code>"scroll"</code> and <code>"clock"</code>. Add class <code>static</code> to place it inline.</p>
+  <div class="demo">
+    <footer class="statusbar static">
+      <span class="sb-mode">NORMAL</span>
+      <span class="sb-seg sb-strong">~/project/readme.md</span>
+      <span class="sb-seg">utf-8</span>
+      <span class="spacer"></span>
+      <span class="sb-right">42%</span>
+      <span class="sb-right">21:30</span>
+    </footer>
+  </div>
+</section>
+
+<section id="tabs">
+  <h2>Tabs &amp; breadcrumbs</h2>
+  <p>The bar at the top of this column works like editor tabs. Scrolling shows the current section as an <em>italic preview tab</em>; clicking a link (or double-clicking the tab) keeps it open. Close with <kbd>×</kbd> or middle-click. Open tabs are remembered per page.</p>
+  <p>Below it, breadcrumbs show where you are. Click the group name for a dropdown of its siblings.</p>
+  <pre><code>&lt;div class="editor-head"&gt;
+  &lt;div class="tabs" data-tabs&gt;&lt;/div&gt;
+  &lt;nav class="crumbs" data-crumbs="forge / docs"&gt;&lt;/nav&gt;
+&lt;/div&gt;</code></pre>
+  <p class="muted">Tabs come from <code>&lt;section id&gt;</code> elements; breadcrumb groups come from the sidebar's <code>&lt;h4&gt;</code> headings.</p>
+</section>
+
+<section id="fkeybar">
+  <h2>Key bar &amp; boxes</h2>
+  <p>A numbered key bar for keyboard-driven tools, and boxes with a title set into the border, like labels on a technical drawing.</p>
+  <div class="demo">
+    <div class="row">
+      <div class="box"><span class="box-title">Unit 01</span>Title centered in the border.</div>
+      <div class="box"><span class="box-title left">Info</span>Or on the left.</div>
+    </div>
+  </div>
+  <div class="demo">
+    <nav class="fkeybar" aria-label="Function keys">
+      <button><b>1</b><span>Help</span></button>
+      <button><b>2</b><span>Menu</span></button>
+      <button><b>3</b><span>View</span></button>
+      <button><b>4</b><span>Edit</span></button>
+      <button><b>5</b><span>Copy</span></button>
+      <button disabled><b>6</b><span>Move</span></button>
+    </nav>
+  </div>
+</section>
+
+<section id="examples">
+  <h2>Examples</h2>
+  <p>Full pages built only from the kit, to see how the components look together.</p>
+  <div class="grid">
+    <a class="card card-accent" href="examples/login.html" style="text-decoration:none;color:var(--fg)"><h3>Sign in</h3><p class="muted">Centered form, error state, secondary action.</p></a>
+    <a class="card card-accent" href="examples/dashboard.html" style="text-decoration:none;color:var(--fg)"><h3>Dashboard</h3><p class="muted">Sidebar, stat tiles, bar chart, activity, table.</p></a>
+    <a class="card card-accent" href="examples/blog.html" style="text-decoration:none;color:var(--fg)"><h3>Blog post</h3><p class="muted">Long-form reading, code blocks, quotes.</p></a>
+    <a class="card card-accent" href="examples/settings.html" style="text-decoration:none;color:var(--fg)"><h3>Settings</h3><p class="muted">Tabs, toggles, radios, slider, danger zone.</p></a>
+  </div>
+</section>
+
+</main>
+</div>
+
+<footer class="statusbar">
+  <span class="sb-mode">DOCS</span>
+  <span class="sb-seg sb-strong" data-sb="file"></span>
+  <span class="sb-seg hide-sm" data-sb="section"></span>
+  <span class="spacer"></span>
+  <span class="sb-right hide-sm"><b>Ctrl K</b> or <b>/</b> to search</span>
+  <span class="sb-right" data-sb="scroll"></span>
+</footer>
+<script src="forge.js" defer></script>
+<script>
+  // Show the HTML of every demo in a code block below it, with a copy button.
+  document.querySelectorAll('.demo').forEach(function (demo) {
+    var lines = demo.innerHTML.replace(/^\n+|\s+$/g, '').split('\n');
+    var indent = Math.min.apply(null, lines.filter(function (l) { return l.trim(); })
+      .map(function (l) { return l.match(/^ */)[0].length; }));
+    var pre = document.createElement('pre');
+    var code = document.createElement('code');
+    code.textContent = lines.map(function (l) { return l.slice(indent); }).join('\n');
+    var btn = document.createElement('button');
+    btn.className = 'btn btn-ghost btn-sm copy';
+    btn.textContent = 'Copy';
+    btn.onclick = function () {
+      navigator.clipboard.writeText(code.textContent);
+      btn.textContent = 'Copied!';
+      setTimeout(function () { btn.textContent = 'Copy'; }, 1200);
+    };
+    pre.appendChild(btn);
+    pre.appendChild(code);
+    demo.after(pre);
+  });
+</script>
+</body>
+</html>

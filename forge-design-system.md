@@ -19,9 +19,10 @@ A dark, industrial interface theme combining modern industrial design with techn
 |---|---|---|---|
 | `--forge-bg` | Obsidian | `#0C0E10` | Application/page background |
 | `--forge-surface` | Graphite | `#191D21` | Panels, cards and input backgrounds |
-| `--forge-border` | Steel | `#30383E` | Borders, separators and subtle hover surfaces |
+| `--forge-border` | Steel | `#30383E` | Separators and subtle hover surfaces (decorative, 1.4–1.6:1) |
+| `--forge-border-control` | Steel light | `#5F6B73` | Borders of inputs and other controls (3.1:1 on Graphite, 3.5:1 on Obsidian, meets WCAG 1.4.11) |
 
-Keep the neutral foundation to these three shades. Do not add extra grey steps without a demonstrated component need.
+Keep the neutral foundation to these shades. Do not add extra grey steps without a demonstrated component need.
 
 ### Brand colours
 
@@ -29,6 +30,7 @@ Keep the neutral foundation to these three shades. Do not add extra grey steps w
 |---|---|---|---|
 | `--forge-orange` | Burnt orange | `#D97835` | Primary identity, primary actions, active and focus states |
 | `--forge-orange-hover` | Orange hover | `#E58A48` | Hover state for orange actions |
+| `--forge-on-orange` | On orange | `#0C0E10` | Text and icons on orange fills (6.2:1; white fails at 3.1:1) |
 | `--forge-blue` | Steel blue | `#5596B5` | Links, information and secondary actions |
 | `--forge-blue-hover` | Blue hover | `#70B7CE` | Hover state for blue actions |
 
@@ -37,8 +39,8 @@ Keep the neutral foundation to these three shades. Do not add extra grey steps w
 | Token | Name | Hex | Use |
 |---|---|---|---|
 | `--forge-success` | Green | `#55B86A` | Successful operations and positive status |
-| `--forge-warning` | Amber | `#E0B45C` | Warnings and attention required |
-| `--forge-error` | Red | `#D45B51` | Errors and failed states |
+| `--forge-warning` | Amber | `#E6C75A` | Warnings and attention required |
+| `--forge-error` | Red | `#DA6258` | Errors and failed states |
 | `--forge-info` | Steel blue | `#5596B5` | Informational status |
 
 Do not use colour as the only way to communicate status; pair it with text, icons or another clear indicator.
@@ -55,25 +57,26 @@ Disabled controls should use a semantic disabled treatment (for example, reduced
 
 ## Typography
 
-| Role | Typeface | Use |
-|---|---|---|
-| UI | Inter | General interface text, controls and navigation |
-| Monospace | IBM Plex Mono | Code, metrics, identifiers, technical labels and tabular data |
-| Display (optional) | Barlow Condensed | Selected headings and display elements |
+FORGE uses one typeface for everything: **Noto Sans Mono**. Headings, body text, controls, labels, data and code all share it; hierarchy comes from size, weight and colour, not from switching fonts.
 
-Font references:
-- [Inter](https://fonts.google.com/specimen/Inter)
-- [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono)
-- [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed)
+| Role | Size | Weight | Use |
+|---|---|---|---|
+| Heading | 22px | 600 | Page and section headings |
+| Body | 14px | 400 | Paragraphs, controls, navigation |
+| Data / code | 13px | 400 | Tables, metrics, code blocks |
+| Label | 11–12px | 600 | Form labels, table headers (uppercase with 0.06em tracking for headers) |
 
-Use Barlow Condensed selectively. Inter remains the default interface typeface.
+- Font reference: [Noto Sans Mono](https://fonts.google.com/noto/specimen/Noto+Sans+Mono)
+- Self-host the font files (SIL Open Font License) so it looks the same on every device. Include the Latin Extended-A range so Slovenian and Croatian letters (č š ž ć đ) do not fall back to another font.
+- Turn ligatures off in UI text (`font-variant-ligatures: none`).
+- Why this font: it is the default monospace on Fedora/KDE, part of the Noto family Android is built on, freely available everywhere, neutral and very readable at small sizes.
 
 ## Geometry and interaction
 
 | Property | Specification |
 |---|---|
 | Border radius | 3px default; generally stay within 2–4px |
-| Border width | 1px |
+| Border width | 1px; controls use `--forge-border-control`, separators `--forge-border` |
 | Spacing scale | 4, 8, 12, 16, 24 and 32px |
 | Motion | 150ms ease |
 | Focus | Clearly visible orange focus outline |
@@ -84,7 +87,7 @@ Use flat surfaces and subtle tonal separation. Avoid large soft shadows and high
 
 ## Semantic usage rules
 
-- **Orange:** primary action, identity, active selection and keyboard focus.
+- **Orange:** primary action, identity, active selection and keyboard focus. Text on orange fills is always `--forge-on-orange` (dark), never white.
 - **Blue:** links, information and secondary actions.
 - **Green:** success.
 - **Amber:** warning.
@@ -103,6 +106,7 @@ Keep these meanings consistent across applications. Do not use orange and blue i
   --forge-bg: #0C0E10;
   --forge-surface: #191D21;
   --forge-border: #30383E;
+  --forge-border-control: #5F6B73;
 
   /* Text */
   --forge-text: #E7EAEC;
@@ -112,13 +116,14 @@ Keep these meanings consistent across applications. Do not use orange and blue i
   /* Brand */
   --forge-orange: #D97835;
   --forge-orange-hover: #E58A48;
+  --forge-on-orange: #0C0E10;
   --forge-blue: #5596B5;
   --forge-blue-hover: #70B7CE;
 
   /* Status */
   --forge-success: #55B86A;
-  --forge-warning: #E0B45C;
-  --forge-error: #D45B51;
+  --forge-warning: #E6C75A;
+  --forge-error: #DA6258;
   --forge-info: var(--forge-blue);
 
   /* Semantic roles */
@@ -132,9 +137,8 @@ Keep these meanings consistent across applications. Do not use orange and blue i
   --forge-border-width: 1px;
 
   /* Typography */
-  --forge-font-ui: "Inter", sans-serif;
-  --forge-font-mono: "IBM Plex Mono", monospace;
-  --forge-font-display: "Barlow Condensed", sans-serif;
+  --forge-font: "Noto Sans Mono", ui-monospace, "Cascadia Mono", Consolas,
+                "Droid Sans Mono", "DejaVu Sans Mono", "Liberation Mono", monospace;
 
   /* Motion */
   --forge-transition: 150ms ease;
