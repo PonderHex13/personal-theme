@@ -22,14 +22,14 @@
   --forge-surface: #191D21;
   --forge-border: #30383E;
   --forge-border-control: #5F6B73;
-  --forge-text: #E7EAEC;
-  --forge-text-secondary: #A0A9AF;
-  --forge-text-muted: #87949D;
+  --forge-text: #AEB6BB;
+  --forge-text-secondary: #808B93;
   --forge-orange: #D97835;
   --forge-orange-hover: #E58A48;
   --forge-on-orange: #0C0E10;
   --forge-blue: #5596B5;
   --forge-blue-hover: #70B7CE;
+  --forge-selection: #1F3A48;
   --forge-success: #55B86A;
   --forge-warning: #E6C75A;
   --forge-error: #DA6258;
@@ -41,9 +41,10 @@
   /* Kit names (shared with Ember, used by forge.js and the examples) */
   --bg: var(--forge-bg); --surface: var(--forge-surface); --surface2: var(--forge-border); --border: var(--forge-border);
   --border-control: var(--forge-border-control);
-  --fg: var(--forge-text); --fg2: var(--forge-text-secondary); --muted: var(--forge-text-muted);
-  --accent: var(--forge-orange); --accent-alt: var(--forge-orange-hover); --accent-dim: #55331F; --on-accent: var(--forge-on-orange);
+  --fg: var(--forge-text); --fg2: var(--forge-text-secondary); --muted: var(--forge-text-secondary); /* one secondary grey; --fg2 and --muted are the same */
+  --accent: var(--forge-orange); --accent-alt: var(--forge-orange-hover); --on-accent: var(--forge-on-orange);
   --link: var(--forge-blue); --link-hover: var(--forge-blue-hover);
+  --selection: var(--forge-selection); --progress: var(--forge-blue); --data: var(--forge-blue); --data-hi: var(--forge-orange);
   --red: var(--forge-error); --green: var(--forge-success); --yellow: var(--forge-warning); --blue: var(--forge-blue);
   --radius: var(--forge-radius); --gap: 16px; --t: var(--forge-transition);
   --font: var(--forge-font); --mono: var(--font);
@@ -63,7 +64,7 @@ body {
 }
 body.plain { background-image: none; }
 .panel { background: var(--bg); box-shadow: 0 0 0 1px var(--border); }
-::selection { background: var(--accent); color: var(--on-accent); }
+::selection { background: var(--selection); color: var(--fg); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Typography */
@@ -84,6 +85,12 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
 code { font: inherit; font-size: .93em; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .05em .35em; }
 pre { font: 13px/1.6 var(--mono); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; }
 pre code { color: var(--fg); background: none; border: 0; padding: 0; font-size: inherit; }
+/* syntax colours for code blocks (forge.js / docs add these spans) */
+.hl-tag { color: var(--blue); }
+.hl-punc { color: var(--muted); }
+.hl-attr { color: var(--fg2); }
+.hl-str { color: var(--green); }
+.hl-com { color: var(--muted); font-style: italic; }
 blockquote { margin: 0 0 1em; padding: .25em 1em; border-left: 2px solid var(--accent); color: var(--fg2); }
 kbd { font: inherit; font-size: .85em; color: var(--fg); background: var(--surface); border: 1px solid var(--border-control); border-bottom-width: 2px; border-radius: var(--radius); padding: 0 .4em; }
 /* thin orange caret */
@@ -131,7 +138,12 @@ label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; c
 input:hover, select:hover, textarea:hover { border-color: var(--fg2); }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
-input[type=checkbox], input[type=radio], input[type=range] { accent-color: var(--accent); }
+/* checked = selected, so blue; range and progress are data, so blue */
+input[type=checkbox], input[type=radio], input[type=range], progress { accent-color: var(--blue); }
+progress { width: 100%; height: 8px; appearance: none; border: 0; border-radius: 2px; background: var(--surface2); overflow: hidden; }
+progress::-webkit-progress-bar { background: var(--surface2); }
+progress::-webkit-progress-value { background: var(--data); }
+progress::-moz-progress-bar { background: var(--data); }
 .check { display: flex; align-items: center; gap: 8px; font-weight: 400; color: var(--fg); font-size: 14px; }
 .field { margin-bottom: var(--gap); }
 .hint { font-size: 12px; color: var(--fg2); margin-top: 4px; }
@@ -143,6 +155,9 @@ input[type=checkbox], input[type=radio], input[type=range] { accent-color: var(-
 .card-accent { box-shadow: inset 0 2px 0 var(--accent); }
 a.card { transition: border-color var(--t); }
 a.card:hover { border-color: var(--border-control); }
+/* a card that links somewhere: its title is a link, so it is blue */
+a.card h3 { color: var(--link); transition: color var(--t); }
+a.card:hover h3 { color: var(--link-hover); }
 
 /* Alerts: status label + text; colour never the only signal */
 .alert { display: flex; gap: 12px; padding: 10px 14px; margin-bottom: 12px; border: 1px solid; border-radius: var(--radius); background: var(--surface); color: var(--fg); }
@@ -156,6 +171,11 @@ a.card:hover { border-color: var(--border-control); }
 .badge { display: inline-block; font: 600 11px/1 var(--font); padding: 4px 7px; border: 1px solid var(--border-control); border-radius: var(--radius); background: var(--surface); color: var(--fg); text-transform: uppercase; letter-spacing: .06em; }
 .badge-accent { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .badge-outline { background: transparent; border-color: var(--blue); color: var(--blue); }
+/* in progress: blue with a pulsing dot */
+.badge-progress { border-color: var(--progress); color: var(--progress); }
+.badge-progress::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; vertical-align: 1px; border-radius: 50%; background: currentColor; animation: forge-pulse 1.4s ease-in-out infinite; }
+@keyframes forge-pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .badge-progress::before { animation: none; } }
 
 /* Tables */
 table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -163,6 +183,9 @@ th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--bor
 th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
 tbody tr { transition: background var(--t); }
 tbody tr:hover { background: var(--surface); }
+/* selected rows/items: blue tint plus a blue edge (not colour alone) */
+tr.selected, tr[aria-selected=true], .selected { background: var(--selection); box-shadow: inset 2px 0 0 var(--blue); }
+tr.selected:hover { background: var(--selection); }
 
 /* Nav */
 .nav { display: flex; gap: 4px; align-items: center; padding: 0 var(--gap); height: 48px; background: var(--surface); border-bottom: 1px solid var(--border); }
@@ -211,7 +234,10 @@ tbody tr:hover { background: var(--surface); }
 
 /* Spec-sheet variant: <nav class="menubar menubar-spec">
    identity block with revision, uppercase menus, search, readouts on the right */
-.menubar-spec { height: 58px; padding: 0; gap: 0; font-size: 14px; }
+.menubar-spec { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(180px, 432px) minmax(max-content, 1fr); height: 58px; padding: 0; gap: 0; font-size: 14px; }
+/* left group (brand + menus) and right group (readouts) take equal space, so the search box sits at the true centre when it fits */
+.menubar-spec .mb-left { display: flex; align-items: stretch; }
+.menubar-spec .readout { justify-self: end; }
 /* key caps */
 .menubar-spec .fkey {
   min-width: 2.4em; text-align: center; font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--fg);
@@ -228,7 +254,7 @@ tbody tr:hover { background: var(--surface); }
 .menubar-spec .menu > a, .menubar-spec .menu > button { padding: 0 14px; text-transform: uppercase; letter-spacing: .08em; }
 .menubar-spec .menu:first-of-type { margin-left: 6px; }
 .menubar-spec .menu-list { top: 100%; text-transform: none; letter-spacing: 0; font-size: 14px; }
-.menubar-spec .cmdcenter { width: min(400px, 30vw); height: 36px; margin: 0 auto; font-size: 14px; }
+.menubar-spec .cmdcenter { width: auto; min-width: 0; height: 36px; margin: 0 16px; font-size: 14px; }
 .menubar-spec .cmdcenter kbd { font-size: 12px; }
 .menubar-spec .readout { display: flex; align-items: center; gap: 18px; padding: 0 18px; border-left: 1px solid var(--border); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; }
 .menubar-spec .readout b { color: var(--fg); font-weight: 600; }
@@ -297,29 +323,32 @@ body:has(> .statusbar:not(.static)) { padding-bottom: 30px; }
    Editor tabs + breadcrumbs: <div data-tabs class="tabs"> / <nav data-crumbs class="crumbs">
    --------------------------------------------------------------- */
 .editor-head { position: sticky; top: 44px; z-index: 20; background: var(--bg); }
-.tabs { display: flex; overflow-x: auto; scrollbar-width: none; background: var(--surface); border-bottom: 1px solid var(--border); }
+/* tab strip: each tab is its own block with a clear edge; the open tab joins the page below */
+.tabs { display: flex; gap: 2px; padding: 4px 4px 0; overflow-x: auto; scrollbar-width: none; background: var(--surface); border-bottom: 1px solid var(--border-control); }
 .tab {
-  display: flex; flex: none; align-items: center; gap: 8px; height: 34px; padding: 0 6px 0 12px;
-  border-right: 1px solid var(--border); border-top: 2px solid transparent; color: var(--fg2);
-  text-decoration: none; white-space: nowrap; font-size: 12px;
+  position: relative; display: flex; flex: none; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 12px;
+  background: var(--surface); border: 1px solid var(--border-control); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0;
+  color: var(--fg2); text-decoration: none; white-space: nowrap; font-size: 12px; transition: background var(--t), color var(--t);
 }
-.tab:hover { background: var(--surface2); color: var(--fg); }
-.tab.active { background: var(--bg); color: var(--fg); border-top-color: var(--accent); margin-bottom: -1px; }
+.tab .tab-ic { opacity: .6; }
+.tab:hover { color: var(--fg); border-color: var(--fg2); }
+.tab.active { background: var(--bg); color: var(--fg); box-shadow: inset 0 2px 0 var(--accent); margin-bottom: -1px; height: 33px; }
+.tab.active .tab-ic { opacity: 1; }
 .tab.preview { font-style: italic; }
 .tab-ic { color: var(--accent); }
 .tab-x { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 2px; color: transparent; font-style: normal; }
 .tab:hover .tab-x, .tab.active .tab-x { color: var(--muted); }
-.tab .tab-x:hover { background: var(--surface2); color: var(--fg); }
+.tab .tab-x:hover { background: var(--bg); color: var(--fg); }
 .crumbs { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 14px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--border); }
-.crumbs a { color: var(--fg2); text-decoration: none; }
-.crumbs a:hover { color: var(--fg); }
+.crumbs a { color: var(--link); text-decoration: none; }
+.crumbs a:hover { color: var(--link-hover); }
 .crumbs .sep { opacity: .5; }
 .crumb-cur { color: var(--fg); }
 .crumb-drop { position: relative; }
-.crumb-drop summary { cursor: pointer; list-style: none; }
+.crumb-drop summary { cursor: pointer; list-style: none; color: var(--link); }
 .crumb-drop summary::-webkit-details-marker { display: none; }
 .crumb-drop summary::after { content: " ▾"; font-size: 10px; }
-.crumb-drop summary:hover, .crumb-drop[open] summary { color: var(--fg); }
+.crumb-drop summary:hover, .crumb-drop[open] summary { color: var(--link-hover); }
 .crumb-drop[open] .menu-list { display: block; top: calc(100% + 6px); z-index: 30; }
 .crumbs .menu-list a { color: var(--fg); }
 .crumbs .menu-list a:hover, .crumbs .menu-list a:focus { background: var(--surface2); }

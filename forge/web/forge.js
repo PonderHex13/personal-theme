@@ -112,8 +112,8 @@
 
   /* ================= command palette ================= */
   var MODES = { ">": "Command", "#": "Section", "@": "Page", ":": "Color" };
-  var COLORS = ["bg", "surface", "surface2", "border", "fg", "muted", "accent", "accent-alt", "accent-dim",
-                "red", "green", "yellow", "blue", "link-hover", "border-control", "fg2"];
+  var COLORS = ["bg", "surface", "surface2", "border", "fg", "accent", "accent-alt",
+                "red", "green", "yellow", "blue", "link-hover", "selection", "border-control", "fg2"];
 
   var pal = doc.createElement("div");
   pal.className = "palette";
@@ -330,12 +330,6 @@
 
   /* ================= status bar + current section ================= */
   fill("file", "~/" + parts.slice(-2).join("/"));
-  function clock() {
-    var d = new Date();
-    fill("clock", String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"));
-  }
-  clock();
-  setInterval(clock, 15000);
   function onScroll() {
     var max = doc.documentElement.scrollHeight - innerHeight, y = scrollY;
     fill("scroll", max <= 0 || y >= max - 2 ? "100%" : Math.round(Math.max(0, y) / max * 100) + "%");

@@ -33,6 +33,7 @@ Keep the neutral foundation to these shades. Do not add extra grey steps without
 | `--forge-on-orange` | On orange | `#0C0E10` | Text and icons on orange fills (6.2:1; white fails at 3.1:1) |
 | `--forge-blue` | Steel blue | `#5596B5` | Links, information and secondary actions |
 | `--forge-blue-hover` | Blue hover | `#70B7CE` | Hover state for blue actions |
+| `--forge-selection` | Selection | `#1F3A48` | Background of selected rows, items and text |
 
 ### Status colours
 
@@ -42,6 +43,7 @@ Keep the neutral foundation to these shades. Do not add extra grey steps without
 | `--forge-warning` | Amber | `#E6C75A` | Warnings and attention required |
 | `--forge-error` | Red | `#DA6258` | Errors and failed states |
 | `--forge-info` | Steel blue | `#5596B5` | Informational status |
+| `--forge-progress` | Steel blue | `#5596B5` | In progress: running, syncing, queued |
 
 Do not use colour as the only way to communicate status; pair it with text, icons or another clear indicator.
 
@@ -49,9 +51,10 @@ Do not use colour as the only way to communicate status; pair it with text, icon
 
 | Token | Hex | Use |
 |---|---|---|
-| `--forge-text` | `#E7EAEC` | Primary text |
-| `--forge-text-secondary` | `#A0A9AF` | Supporting text and labels |
-| `--forge-text-muted` | `#87949D` | Low-emphasis metadata |
+| `--forge-text` | `#AEB6BB` | Primary text |
+| `--forge-text-secondary` | `#808B93` | Everything secondary: supporting text, labels, metadata, placeholders, table headers |
+
+Two text levels only: primary and secondary. Secondary is 4.9:1 on Graphite, at the readability floor for small text, so there is no third, dimmer grey.
 
 Disabled controls should use a semantic disabled treatment (for example, reduced opacity) rather than adding another permanent neutral palette colour.
 
@@ -87,12 +90,21 @@ Use flat surfaces and subtle tonal separation. Avoid large soft shadows and high
 
 ## Semantic usage rules
 
-- **Orange:** primary action, identity, active selection and keyboard focus. Text on orange fills is always `--forge-on-orange` (dark), never white.
-- **Blue:** links, information and secondary actions.
+The split: **orange is you and action, blue is the system and information.**
+
+- **Orange:** identity, primary action, where you are now (current page, open tab, current row in a keyboard-driven list) and keyboard focus. Text on orange fills is always `--forge-on-orange` (dark), never white.
+- **Blue:** things you can follow or read, and things the system tells you:
+  - **Links and secondary actions:** text links, breadcrumbs, linked cards, outline and ghost buttons.
+  - **Selection:** selected rows and items, checked checkboxes and radios, highlighted text. Use the `--forge-selection` tint with a 2px blue edge, so selection is not shown by colour alone. "Selected" (blue) is different from "current" (orange).
+  - **In progress:** running, syncing, queued, processing. Pair with a label or animated dot.
+  - **Data:** charts, bars, meters and progress bars are blue by default; orange marks only the single value to look at (today, the maximum, the selected point).
+  - **Information:** info alerts, tooltips, count and "new" badges, syntax colours in code.
 - **Green:** success.
 - **Amber:** warning.
 - **Red:** error or destructive state.
-- **Neutrals:** structure, hierarchy and separation.
+- **Neutrals:** structure, hierarchy and separation. Navigation chrome (menus, sidebar, tabs) and headings stay neutral.
+
+Keep blue to text, lines, icons and small fills. Do not use it for large areas (backgrounds, panels, big buttons): saturated orange and blue side by side in large blocks clash. Primary buttons stay orange.
 
 Keep these meanings consistent across applications. Do not use orange and blue interchangeably for arbitrary decoration.
 
@@ -109,9 +121,8 @@ Keep these meanings consistent across applications. Do not use orange and blue i
   --forge-border-control: #5F6B73;
 
   /* Text */
-  --forge-text: #E7EAEC;
-  --forge-text-secondary: #A0A9AF;
-  --forge-text-muted: #87949D;
+  --forge-text: #AEB6BB;
+  --forge-text-secondary: #808B93;
 
   /* Brand */
   --forge-orange: #D97835;
@@ -125,11 +136,16 @@ Keep these meanings consistent across applications. Do not use orange and blue i
   --forge-warning: #E6C75A;
   --forge-error: #DA6258;
   --forge-info: var(--forge-blue);
+  --forge-progress: var(--forge-blue);
 
   /* Semantic roles */
   --forge-action-primary: var(--forge-orange);
   --forge-action-secondary: var(--forge-blue);
   --forge-link: var(--forge-blue);
+  --forge-selection: #1F3A48;          /* selected rows/items; text on it: --forge-text 5.8:1 */
+  --forge-selection-edge: var(--forge-blue);
+  --forge-data: var(--forge-blue);
+  --forge-data-highlight: var(--forge-orange);
   --forge-focus: var(--forge-orange);
 
   /* Geometry */

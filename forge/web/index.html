@@ -51,8 +51,8 @@
 <body>
 
 <nav class="menubar menubar-spec" aria-label="Main">
+  <div class="mb-left">
   <a class="brand" href="#intro">FORGE <small>REV 03</small></a>
-  <div class="menu"><button data-key="F1" data-palette><span class="fkey">F1</span>Help</button></div>
   <div class="menu">
     <button data-key="F2"><span class="fkey">F2</span>Start</button>
     <ul class="menu-list">
@@ -90,8 +90,9 @@
       <li><a href="examples/settings.html">Settings <small>settings.html</small></a></li>
     </ul>
   </div>
-  <button class="cmdcenter" data-palette aria-label="Search (Ctrl+K)"><span class="icon">⌕</span><span data-cc-label>forge — docs</span><kbd>Ctrl K</kbd></button>
-  <div class="readout"><span>Components <b>12</b></span><span>Examples <b>4</b></span><b data-sb="clock"></b></div>
+  </div>
+  <button class="cmdcenter" data-palette aria-label="Search (Ctrl+K or /)"><span class="icon">⌕</span><span data-cc-label>forge — docs</span><kbd>Ctrl K</kbd></button>
+  <div class="readout"><span>Components <b>12</b></span><span>Examples <b>4</b></span></div>
 </nav>
 
 <div class="docs">
@@ -153,20 +154,19 @@
 
 <section id="colors">
   <h2>Colors</h2>
-  <p>Defined in <code>forge-design-system.md</code>. Orange is for primary actions and focus, blue for links and secondary actions; status colours always come with a label or icon.</p>
+  <p>Defined in <code>forge-design-system.md</code>. Orange is you and action: identity, primary buttons, where you are, focus. Blue is the system and information: links, selection, progress, data. Status colours always come with a label or icon.</p>
   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
     <div class="sw"><div style="background:var(--bg)"></div><p><b>--bg</b><br>Obsidian · #0C0E10</p></div>
     <div class="sw"><div style="background:var(--surface)"></div><p><b>--surface</b><br>Graphite · #191D21</p></div>
     <div class="sw"><div style="background:var(--border)"></div><p><b>--border</b><br>Steel · #30383E</p></div>
     <div class="sw"><div style="background:var(--border-control)"></div><p><b>--border-control</b><br>Steel light · #5F6B73</p></div>
-    <div class="sw"><div style="background:var(--fg)"></div><p><b>--fg</b><br>Text · #E7EAEC</p></div>
-    <div class="sw"><div style="background:var(--fg2)"></div><p><b>--fg2</b><br>Text secondary · #A0A9AF</p></div>
-    <div class="sw"><div style="background:var(--muted)"></div><p><b>--muted</b><br>Text muted · #87949D</p></div>
+    <div class="sw"><div style="background:var(--fg)"></div><p><b>--fg</b><br>Text · #AEB6BB</p></div>
+    <div class="sw"><div style="background:var(--fg2)"></div><p><b>--fg2</b><br>Text secondary · #808B93</p></div>
     <div class="sw"><div style="background:var(--accent)"></div><p><b>--accent</b><br>Burnt orange · #D97835</p></div>
     <div class="sw"><div style="background:var(--accent-alt)"></div><p><b>--accent-alt</b><br>Orange hover · #E58A48</p></div>
-    <div class="sw"><div style="background:var(--accent-dim)"></div><p><b>--accent-dim</b><br>Selection · #55331F</p></div>
     <div class="sw"><div style="background:var(--blue)"></div><p><b>--blue</b><br>Steel blue · #5596B5</p></div>
     <div class="sw"><div style="background:var(--link-hover)"></div><p><b>--link-hover</b><br>Blue hover · #70B7CE</p></div>
+    <div class="sw"><div style="background:var(--selection)"></div><p><b>--selection</b><br>Selection · #1F3A48</p></div>
     <div class="sw"><div style="background:var(--green)"></div><p><b>--green</b><br>Success · #55B86A</p></div>
     <div class="sw"><div style="background:var(--yellow)"></div><p><b>--yellow</b><br>Warning · #E6C75A</p></div>
     <div class="sw"><div style="background:var(--red)"></div><p><b>--red</b><br>Error · #DA6258</p></div>
@@ -263,6 +263,10 @@
       <div class="field">
         <label class="check"><input type="checkbox" checked> Remember me</label>
       </div>
+      <div class="field">
+        <label for="upload">Upload</label>
+        <progress id="upload" value="62" max="100">62%</progress>
+      </div>
       <button class="btn btn-primary">Send</button>
     </form>
   </div>
@@ -303,6 +307,7 @@
       <span class="badge">Default</span>
       <span class="badge badge-accent">New</span>
       <span class="badge badge-outline">Beta</span>
+      <span class="badge badge-progress">Running</span>
     </div>
   </div>
 </section>
@@ -314,7 +319,7 @@
       <thead><tr><th>App</th><th>File</th><th>Status</th></tr></thead>
       <tbody>
         <tr><td>KDE Plasma</td><td><code>Forge.colors</code></td><td><span class="badge">todo</span></td></tr>
-        <tr><td>VS Code</td><td><code>forge.json</code></td><td><span class="badge">todo</span></td></tr>
+        <tr class="selected"><td>VS Code</td><td><code>forge.json</code></td><td><span class="badge">todo</span></td></tr>
         <tr><td>Web</td><td><code>forge.css</code></td><td><span class="badge badge-accent">ready</span></td></tr>
       </tbody>
     </table>
@@ -379,7 +384,7 @@
 
 <section id="statusbar">
   <h2>Status bar</h2>
-  <p>A Vim/tmux-style bar fixed to the bottom of the screen (see below). <code>forge.js</code> fills in elements marked <code>data-sb="file"</code>, <code>"section"</code>, <code>"scroll"</code> and <code>"clock"</code>. Add class <code>static</code> to place it inline.</p>
+  <p>A Vim/tmux-style bar fixed to the bottom of the screen (see below). <code>forge.js</code> fills in elements marked <code>data-sb="file"</code>, <code>"section"</code> and <code>"scroll"</code>. Add class <code>static</code> to place it inline.</p>
   <div class="demo">
     <footer class="statusbar static">
       <span class="sb-mode">NORMAL</span>
@@ -387,7 +392,6 @@
       <span class="sb-seg">utf-8</span>
       <span class="spacer"></span>
       <span class="sb-right">42%</span>
-      <span class="sb-right">21:30</span>
     </footer>
   </div>
 </section>
@@ -448,6 +452,22 @@
 </footer>
 <script src="forge.js" defer></script>
 <script>
+  // Colour HTML source: tags blue, attributes grey, values green, comments muted.
+  function highlightHTML(src) {
+    var s = src.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return s.replace(/&lt;!--[\s\S]*?--&gt;|(&lt;\/?)([a-zA-Z][\w-]*)((?:\s+[^\s="&]+(?:="[^"]*")?)*)(\s*\/?&gt;)/g,
+      function (m, open, tag, attrs, close) {
+        if (!tag) return '<span class="hl-com">' + m + '</span>';
+        attrs = attrs.replace(/(\s+)([^\s="&]+)(?:=("[^"]*"))?/g, function (_, sp, name, val) {
+          return sp + '<span class="hl-attr">' + name + '</span>' + (val ? '<span class="hl-punc">=</span><span class="hl-str">' + val + '</span>' : '');
+        });
+        return '<span class="hl-punc">' + open + '</span><span class="hl-tag">' + tag + '</span>' + attrs + '<span class="hl-punc">' + close + '</span>';
+      });
+  }
+  // Static HTML snippets in the docs get the same colours.
+  document.querySelectorAll('pre > code').forEach(function (code) {
+    if (code.textContent.trim().charAt(0) === '<') code.innerHTML = highlightHTML(code.textContent);
+  });
   // Show the HTML of every demo in a code block below it, with a copy button.
   document.querySelectorAll('.demo').forEach(function (demo) {
     var lines = demo.innerHTML.replace(/^\n+|\s+$/g, '').split('\n');
@@ -455,7 +475,7 @@
       .map(function (l) { return l.match(/^ */)[0].length; }));
     var pre = document.createElement('pre');
     var code = document.createElement('code');
-    code.textContent = lines.map(function (l) { return l.slice(indent); }).join('\n');
+    code.innerHTML = highlightHTML(lines.map(function (l) { return l.slice(indent); }).join('\n'));
     var btn = document.createElement('button');
     btn.className = 'btn btn-ghost btn-sm copy';
     btn.textContent = 'Copy';
