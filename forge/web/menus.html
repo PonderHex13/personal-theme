@@ -51,6 +51,21 @@
   .spec .readout { gap: 18px; border-left: 1px solid var(--border); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
   .spec .readout b { color: var(--fg); font-weight: 600; }
   .spec .ok { color: var(--green); }
+
+  /* small screens: drop the extras and let link rows scroll sideways */
+  @media (max-width: 900px) {
+    .apphead { gap: 12px; padding: 0 10px; }
+    .apphead nav { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .apphead nav a, .tworow .tabsrow a, .spec nav a { flex: none; white-space: nowrap; }
+    .apphead input[type=search], .apphead .avatar { display: none; }
+    .tworow .top { padding: 0 10px; }
+    .tworow .crumb { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tworow .tabsrow { overflow-x: auto; scrollbar-width: none; }
+    .spec { grid-template-columns: auto minmax(0, 1fr); }
+    .spec nav { overflow-x: auto; scrollbar-width: none; padding: 0 8px; }
+    .spec .readout { display: none; }
+  }
+  @media (max-width: 420px) { .tworow .badge { display: none; } .spec .id small { display: none; } }
 </style>
 </head>
 <body>

@@ -10,8 +10,8 @@
   /* content column centred on the screen; sidebar sits in the left margin */
   .docs { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 1080px) minmax(220px, 1fr); margin: 0 auto; padding: 0 var(--gap); }
   .side { position: sticky; top: 58px; height: calc(100vh - 88px); overflow-y: auto; }
-  .editor-head { margin: -8px -40px 16px; }
-  main { padding: 8px 40px 80px; min-width: 0; }
+  main { --pad: 40px; --bp-bleed: var(--pad); padding: 8px var(--pad) 80px; min-width: 0; }
+  .editor-head { margin: -8px calc(-1 * var(--pad)) 16px; }
   section { padding-top: 16px; scroll-margin-top: 130px; }
   .demo { border: 1px solid var(--border); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; padding: 24px; margin-top: 16px; }
   .demo + pre { margin-top: 0; border-radius: 0 0 var(--radius) var(--radius); position: relative; }
@@ -23,7 +23,9 @@
   .demo .row > div:not(.card) { background: var(--surface2); border-radius: 0; padding: 10px; text-align: center; font-size: 14px; }
   /* too narrow for a centred column plus sidebar: sidebar and content side by side */
   @media (max-width: 1251px) { .docs { grid-template-columns: 220px minmax(0, 1fr); } }
-  @media (max-width: 800px) { .docs { grid-template-columns: 1fr; } .side { display: none; } }
+  /* phones and small tablets: one column; the sidebar becomes a drawer (see .drawer in forge.css) */
+  @media (max-width: 800px) { .docs { grid-template-columns: 1fr; padding: 0; } .docs > .side { border-left: 0; } }
+  @media (max-width: 640px) { main { --pad: 16px; } .demo { padding: 16px; } }
   /* sidebar as a panel next to the content */
   .docs > .side { justify-self: end; width: 220px; background: var(--surface); border-left: 1px solid var(--border); padding: 8px 0 24px; }
   /* IDE-style tree: groups are folders, links are files */
@@ -90,10 +92,11 @@
   </div>
   <button class="cmdcenter" data-palette aria-label="Search (Ctrl+K or /)"><span class="icon">⌕</span><span data-cc-label>forge — docs</span><kbd>Ctrl K</kbd></button>
   <div class="readout"><span>Components <b>12</b></span><span>Examples <b>4</b></span></div>
+  <button class="drawer-toggle" aria-controls="toc">Menu</button>
 </nav>
 
 <div class="docs">
-<aside class="side tree" aria-label="Contents">
+<aside class="side tree drawer" id="toc" aria-label="Contents">
   <details open>
     <summary><h4>Getting started</h4></summary>
     <a href="#intro">Introduction</a>
@@ -258,14 +261,14 @@
 <section id="containers">
   <h2>Containers</h2>
   <p>Containers center your content and add side padding. Pick a width:</p>
-  <table>
+  <div class="table-wrap"><table>
     <thead><tr><th>Class</th><th>Max width</th></tr></thead>
     <tbody>
       <tr><td><code>.container</code></td><td>1100px</td></tr>
       <tr><td><code>.container .container-sm</code></td><td>720px (good for reading)</td></tr>
       <tr><td><code>.container .container-fluid</code></td><td>full width</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <div class="demo">
     <div class="container container-sm"><div class="card">Content inside a small container</div></div>
   </div>
@@ -384,15 +387,16 @@
 
 <section id="tables">
   <h2>Tables</h2>
+  <p>Wrap a table in <code>&lt;div class="table-wrap"&gt;</code> so it scrolls sideways on narrow screens instead of breaking the layout.</p>
   <div class="demo">
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th>App</th><th>File</th><th>Status</th></tr></thead>
       <tbody>
         <tr><td>KDE Plasma</td><td><code>Forge.colors</code></td><td><span class="badge">todo</span></td></tr>
         <tr class="selected"><td>VS Code</td><td><code>forge.json</code></td><td><span class="badge">todo</span></td></tr>
         <tr><td>Web</td><td><code>forge.css</code></td><td><span class="badge badge-accent">ready</span></td></tr>
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 
@@ -412,6 +416,7 @@
   <h2>Menu bar</h2>
   <p>A menu bar that sticks to the top. Each item can have a shortcut key: give it <code>data-key="F2"</code> and pressing <kbd>F2</kbd> opens it; the key shows as a small hint. Use <kbd>↑</kbd> <kbd>↓</kbd> to move inside a menu, <kbd>←</kbd> <kbd>→</kbd> to switch menus, <kbd>Esc</kbd> to close. Plain links work too. Needs <code>forge.js</code>.</p>
   <p class="muted">Avoid F5 (reload), F11 (full screen) and F12 (dev tools); browsers keep those.</p>
+  <p>On small screens, put the page's navigation in a side panel: give it <code>class="drawer" id="nav"</code> and add <code>&lt;button class="drawer-toggle" aria-controls="nav"&gt;Menu&lt;/button&gt;</code> to the bar. Below 800px the button shows and the panel slides in from the left; above that it stays where the page puts it. This page does it with the contents tree. Needs <code>forge.js</code>.</p>
   <div class="demo" style="padding:0 0 140px">
     <nav class="menubar" style="position:static" aria-label="Demo">
       <a class="brand" href="#menubar">APP</a>
@@ -432,7 +437,7 @@
 <section id="palette">
   <h2>Command palette</h2>
   <p>Click the search box in the middle of the menu bar, or press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>/</kbd>. It opens at the top center, like VS Code, and searches every section, page and command automatically. Start with a prefix to narrow it down:</p>
-  <table>
+  <div class="table-wrap"><table>
     <thead><tr><th>Prefix</th><th>Searches</th></tr></thead>
     <tbody>
       <tr><td><code>&gt;</code></td><td>Commands (background, tabs…)</td></tr>
@@ -440,7 +445,7 @@
       <tr><td><code>@</code></td><td>Other pages</td></tr>
       <tr><td><code>:</code></td><td>Palette colors; Enter copies the hex value</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p>Add the search box with <code>&lt;button class="cmdcenter" data-palette&gt;</code>. A button with <code>data-palette="&gt;"</code> opens it with a prefix. Add your own commands from JavaScript:</p>
   <pre><code>Forge.commands.push({ title: "Say hi", group: "Action", run: () =&gt; alert("hi") });</code></pre>
   <div class="demo">

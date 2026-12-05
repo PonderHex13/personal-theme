@@ -3,7 +3,8 @@
    - Menu bar (shortcut keys, dropdowns)        .menubar / [data-key]
    - Command palette, top center (Ctrl+K, /)  [data-palette]
    - Editor tabs + breadcrumbs                [data-tabs] / [data-crumbs]
-   - Status bar fields                        [data-sb]                       */
+   - Status bar fields                        [data-sb]
+   - Drawer (side panel on small screens)     .drawer-toggle[aria-controls]   */
 (function () {
   "use strict";
 
@@ -349,11 +350,37 @@
   onScroll();
   renderTabs();
 
+  /* ================= drawer ================= */
+  var drawers = [];
+  function setDrawer(btn, panel, open) {
+    panel.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) { var first = panel.querySelector("a, button, summary"); if (first) first.focus({ preventScroll: true }); }
+  }
+  function closeDrawers(refocus) {
+    drawers.forEach(function (d) {
+      if (!d.panel.classList.contains("open")) return;
+      setDrawer(d.btn, d.panel, false);
+      if (refocus) d.btn.focus();
+    });
+  }
+  qa(".drawer-toggle[aria-controls]").forEach(function (btn) {
+    var panel = doc.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    drawers.push({ btn: btn, panel: panel });
+    btn.setAttribute("aria-expanded", "false");
+    btn.addEventListener("click", function (e) { e.stopPropagation(); setDrawer(btn, panel, !panel.classList.contains("open")); });
+    panel.addEventListener("click", function (e) { if (e.target.closest("a[href]")) setDrawer(btn, panel, false); });
+  });
+  doc.addEventListener("click", function (e) {
+    drawers.forEach(function (d) { if (d.panel.classList.contains("open") && !d.panel.contains(e.target)) setDrawer(d.btn, d.panel, false); });
+  });
+
   /* ================= global keys ================= */
   doc.addEventListener("keydown", function (e) {
     var k = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && k === "k") { e.preventDefault(); pal.classList.contains("open") ? closePalette() : openPalette(""); }
     else if (k === "/" && !typing(e) && !pal.classList.contains("open")) { e.preventDefault(); openPalette(""); }
-    else if (e.key === "Escape") { if (pal.classList.contains("open")) closePalette(); else closeMenus(); }
+    else if (e.key === "Escape") { if (pal.classList.contains("open")) closePalette(); else { closeMenus(); closeDrawers(true); } }
   });
 })();

@@ -7,9 +7,10 @@
 <link rel="stylesheet" href="../forge.css">
 <style>
   .wrap { display: grid; grid-template-columns: 200px 1fr; gap: 40px; max-width: 980px; margin: 32px auto; padding: 0 var(--gap); }
-  .tabs a { display: block; padding: 8px 12px; border-radius: var(--radius); color: var(--muted); text-decoration: none; }
-  .tabs a:hover { color: var(--fg); background: var(--surface); }
-  .tabs a.active { color: var(--fg); background: var(--surface2); box-shadow: inset 3px 0 0 var(--accent); }
+  /* settings sections: a list beside the form; a row of links on small screens */
+  .settings-nav a { display: block; padding: 8px 12px; border-radius: var(--radius); color: var(--muted); text-decoration: none; }
+  .settings-nav a:hover { color: var(--fg); background: var(--surface); }
+  .settings-nav a.active { color: var(--fg); background: var(--surface2); box-shadow: inset 3px 0 0 var(--accent); }
   .section { margin-bottom: 24px; }
   .section h2 { margin: 0 0 4px; font-size: 1.2rem; }
   .setting { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--border); }
@@ -26,7 +27,13 @@
   .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
   .danger { border-color: color-mix(in srgb, var(--red) 50%, var(--border)); }
   .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
-  @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .wrap { grid-template-columns: 1fr; gap: 16px; margin: 16px auto; }
+    .settings-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border); }
+    .settings-nav a { flex: none; white-space: nowrap; border-radius: 0; }
+    .settings-nav a.active { background: none; box-shadow: inset 0 -2px 0 var(--accent); }
+    .setting { flex-wrap: wrap; }
+  }
 </style>
 </head>
 <body>
@@ -38,7 +45,7 @@
 </nav>
 
 <div class="wrap">
-  <aside class="tabs">
+  <aside class="settings-nav">
     <a class="active" href="#">Profile</a>
     <a href="#">Notifications</a>
     <a href="#">Appearance</a>

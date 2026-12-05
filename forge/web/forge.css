@@ -172,6 +172,9 @@ a.card:hover h3 { color: var(--link-hover); }
 /* Tables */
 table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+/* wrap wide tables in <div class="table-wrap"> so they scroll sideways on small screens */
+.table-wrap { overflow-x: auto; }
+.table-wrap th, .table-wrap td { white-space: nowrap; }
 th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
 tbody tr { transition: background var(--t); }
 tbody tr:hover { background: var(--surface); }
@@ -187,6 +190,10 @@ tr.selected:hover { background: var(--selection); }
 .nav .brand { color: var(--fg); margin-right: auto; padding-left: 0; letter-spacing: .08em; }
 .nav .brand::before, .menubar .brand::before { content: ""; width: 10px; height: 10px; margin-right: 10px; background: var(--accent); }
 .nav .brand:hover { color: var(--fg); }
+.nav { overflow-x: auto; scrollbar-width: none; }
+.nav > * { flex: none; white-space: nowrap; }
+.nav input[type=search] { flex: 0 1 240px; min-width: 120px; }
+@media (max-width: 640px) { .nav { padding: 0 8px; gap: 0; } .nav input[type=search] { display: none; } }
 
 /* Hero: text beside an illustration */
 .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 32px; align-items: center; }
@@ -194,8 +201,8 @@ tr.selected:hover { background: var(--selection); }
 @media (max-width: 800px) { .hero { grid-template-columns: 1fr; } }
 
 /* Blueprint band: a grid background with technical drawings, for the top of a page.
-   It bleeds 40px past its container on each side, fades out at the bottom, and keeps
-   the rest of the page plain. Drawings come from tools/blueprint.py. */
+   It bleeds --bp-bleed (default 40px, match the container's side padding) past its
+   container on each side, fades out at the bottom, and keeps the rest of the page plain. Drawings come from tools/blueprint.py. */
 .bp-bg {
   --bp-minor: 16px; --bp-major: 80px;
   --bp-bg: var(--bg);
@@ -203,7 +210,7 @@ tr.selected:hover { background: var(--selection); }
   --bp-grid-major: color-mix(in srgb, var(--blue) 22%, transparent);
   --bp-ink: var(--blue); --bp-ink2: var(--muted); --bp-label: var(--fg2);
   position: relative; isolation: isolate; overflow: hidden;
-  margin: 0 -40px; padding: 64px 40px 96px; min-height: 480px;
+  margin: 0 calc(-1 * var(--bp-bleed, 40px)); padding: 64px var(--bp-bleed, 40px) 96px; min-height: 480px;
 }
 .bp-bg::before {
   content: ""; position: absolute; inset: 0; z-index: -2;
@@ -221,7 +228,7 @@ tr.selected:hover { background: var(--selection); }
 .bp-bg > .bp-copy { position: relative; max-width: 42%; }
 
 /* stage: the right-hand area the drawings sit in, centred */
-.bp-stage { position: absolute; z-index: -1; top: 40px; bottom: 64px; left: 46%; right: 40px; display: grid; }
+.bp-stage { position: absolute; z-index: -1; top: 40px; bottom: 64px; left: 46%; right: var(--bp-bleed, 40px); display: grid; }
 .bp-slide { grid-area: 1 / 1; margin: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
 .bp-slide svg { width: 100%; height: 100%; min-height: 0; }
 .bp-slide figcaption { justify-self: end; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--bp-label); }
@@ -231,7 +238,7 @@ tr.selected:hover { background: var(--selection); }
 .bp-carousel .bp-slide { opacity: 0; animation: bp-cycle 21s infinite; }
 .bp-carousel .bp-slide:nth-child(2) { animation-delay: -14s; }
 .bp-carousel .bp-slide:nth-child(3) { animation-delay: -7s; }
-.bp-dots { position: absolute; right: 40px; bottom: 40px; display: flex; gap: 6px; }
+.bp-dots { position: absolute; right: var(--bp-bleed, 40px); bottom: 40px; display: flex; gap: 6px; }
 .bp-dots span { width: 18px; height: 2px; background: var(--bp-grid-major); animation: bp-dot 21s infinite; }
 .bp-dots span:nth-child(2) { animation-delay: -14s; }
 .bp-dots span:nth-child(3) { animation-delay: -7s; }
@@ -244,9 +251,10 @@ tr.selected:hover { background: var(--selection); }
   .bp-dots { display: none; }
 }
 @media (max-width: 1000px) {
+  .bp-bg { padding-top: 40px; padding-bottom: 72px; min-height: 0; }
   .bp-bg > .bp-copy { max-width: none; }
-  .bp-stage { position: relative; inset: auto; height: 320px; margin-top: 24px; }
-  .bp-dots { bottom: 24px; }
+  .bp-stage { position: relative; inset: auto; height: clamp(220px, 55vw, 360px); margin-top: 24px; }
+  .bp-dots { bottom: 40px; }
 }
 
 /* ---------------------------------------------------------------
@@ -306,6 +314,54 @@ tr.selected:hover { background: var(--selection); }
 .menubar-spec .readout b { color: var(--fg); font-weight: 600; }
 body:has(> .menubar-spec) .editor-head { top: 58px; }
 @media (max-width: 1100px) { .menubar-spec .readout { display: none; } }
+@media (max-width: 800px) {
+  /* the spec bar keeps brand + menu toggle; its dropdown menus move into the drawer */
+  .menubar-spec { display: flex; height: 52px; }
+  .menubar-spec .mb-left { flex: 1; min-width: 0; }
+  .menubar-spec .mb-left > .menu { display: none; }
+  .menubar-spec .brand { font-size: 22px; padding: 0 16px 0 14px; border-right: 0; }
+  .menubar-spec .brand::before { width: 12px; height: 12px; }
+  body:has(> .menubar-spec) .editor-head { top: 52px; }
+  body:has(> .menubar-spec) { --drawer-top: 52px; }
+}
+@media (max-width: 640px) {
+  .menubar { padding: 0 6px; }
+  .menubar .brand { padding-right: 8px; margin-right: 0; }
+  .menubar .fkey { display: none; }
+  .menu > a, .menu > button { padding: 0 8px; }
+  .menu-list { min-width: min(240px, calc(100vw - 16px)); }
+  .menu:last-of-type .menu-list { left: auto; right: 0; }
+}
+@media (max-width: 400px) {
+  .menubar-spec .brand small { display: none; }
+  .menubar { font-size: 12px; }
+  .menubar .brand { padding: 0 6px 0 2px; }
+  .menu > a, .menu > button { padding: 0 6px; }
+}
+
+/* ---------------------------------------------------------------
+   Drawer: on small screens a side panel (<aside class="drawer" id="…">)
+   slides in from the left, opened by <button class="drawer-toggle"
+   aria-controls="…">. forge.js wires the button; on wide screens the
+   panel stays where the page puts it and the button is hidden.
+   --------------------------------------------------------------- */
+.drawer-toggle { display: none; align-items: center; gap: 8px; margin-left: auto; padding: 0 16px; border: 0; border-left: 1px solid var(--border); background: none;
+  font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--fg); cursor: pointer; }
+.drawer-toggle::before { content: ""; width: 14px; height: 10px; border-block: 2px solid currentColor; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat; }
+.drawer-toggle[aria-expanded=true]::before { border-color: var(--accent); background-image: linear-gradient(var(--accent), var(--accent)); }
+.drawer-toggle:hover { background: var(--surface2); }
+.drawer-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+@media (max-width: 800px) {
+  .drawer-toggle { display: flex; }
+  .drawer {
+    position: fixed !important; z-index: 45; top: var(--drawer-top, 48px); bottom: 0; left: 0; width: min(300px, 86vw) !important; height: auto !important;
+    display: block !important; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--border-control);
+    transform: translateX(-102%); visibility: hidden; transition: transform var(--t), visibility var(--t);
+  }
+  .drawer.open { transform: none; visibility: visible; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .55); }
+  body:has(> .statusbar:not(.static)) .drawer { bottom: 30px; }
+}
+@media (max-width: 800px) and (prefers-reduced-motion: reduce) { .drawer { transition: none; } }
 
 /* ---------------------------------------------------------------
    Status bar: <footer class="statusbar">.
@@ -316,6 +372,8 @@ body:has(> .menubar-spec) .editor-head { top: 58px; }
   background: var(--surface); border-top: 1px solid var(--border); font-size: 14px; line-height: 30px; white-space: nowrap;
 }
 .statusbar > * { padding: 0 14px; overflow: hidden; text-overflow: ellipsis; }
+.statusbar .sb-mode, .statusbar .sb-right { flex: none; }
+.statusbar .sb-seg { min-width: 0; }
 .statusbar .sb-mode { background: var(--accent); color: var(--on-accent); font-weight: 600; letter-spacing: .08em; }
 .statusbar .sb-seg { border-right: 1px solid var(--border); color: var(--fg2); }
 .statusbar .sb-strong { color: var(--fg); }
