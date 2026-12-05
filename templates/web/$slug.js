@@ -44,7 +44,7 @@
   }
   var parts = location.pathname.split("/").filter(Boolean);
   var folder = parts.length > 1 ? parts[parts.length - 2] : "";
-  folder = folder === "web" ? "docs" : folder;
+  folder = folder === "web" || folder === NAME ? "docs" : folder;
 
   /* ================= menu bar ================= */
   var menus = qa(".menubar .menu");

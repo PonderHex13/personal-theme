@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate the FORGE blueprint drawings: isometric wireframes of a graphics card,
-a water-cooled PC and a circuit board, for the blueprint band on forge/web/index.html.
+a water-cooled PC and a circuit board, for the blueprint band on web/forge/index.html.
 
-Each drawing is written to forge/web/blueprint/<name>.svg, which the docs page loads with
+Each drawing is written to web/forge/blueprint/<name>.svg, which the docs page loads with
 <img>. They are drawn in steel blue with grey labels on graphite, matching the band; if
 inlined instead, the CSS variables --bp-ink, --bp-ink2, --bp-label and --bp-bg recolour them.
 
@@ -326,7 +326,7 @@ SLIDES = (("gpu", gpu, "Graphics card"), ("pc", pc, "Water-cooled PC"), ("board"
 
 
 def main():
-    out = Path(__file__).resolve().parent.parent / "forge/web/blueprint"
+    out = Path(__file__).resolve().parent.parent / "web/forge/blueprint"
     out.mkdir(exist_ok=True)
     for name, draw, _ in SLIDES:
         (out / f"{name}.svg").write_text(draw())
