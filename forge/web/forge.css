@@ -20,7 +20,7 @@
   /* FORGE tokens */
   --forge-bg: #0C0E10;
   --forge-surface: #191D21;
-  --forge-border: #30383E;
+  --forge-border: #363E44;
   --forge-border-control: #5F6B73;
   --forge-text: #AEB6BB;
   --forge-text-secondary: #808B93;
@@ -30,9 +30,9 @@
   --forge-blue: #5596B5;
   --forge-blue-hover: #70B7CE;
   --forge-selection: #1F3A48;
-  --forge-success: #55B86A;
-  --forge-warning: #E6C75A;
-  --forge-error: #DA6258;
+  --forge-success: #5CB06A;
+  --forge-warning: #BCA434;
+  --forge-error: #F27978;
   --forge-radius: 3px;
   --forge-transition: 150ms ease;
   --forge-font: "Noto Sans Mono", ui-monospace, "Cascadia Mono", Consolas,

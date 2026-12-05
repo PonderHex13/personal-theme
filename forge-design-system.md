@@ -19,7 +19,7 @@ A dark, industrial interface theme combining modern industrial design with techn
 |---|---|---|---|
 | `--forge-bg` | Obsidian | `#0C0E10` | Application/page background |
 | `--forge-surface` | Graphite | `#191D21` | Panels, cards and input backgrounds |
-| `--forge-border` | Steel | `#30383E` | Separators and subtle hover surfaces (decorative, 1.4–1.6:1) |
+| `--forge-border` | Steel | `#363E44` | Separators and subtle hover surfaces (decorative, 1.6–1.8:1) |
 | `--forge-border-control` | Steel light | `#5F6B73` | Borders of inputs and other controls (3.1:1 on Graphite, 3.5:1 on Obsidian, meets WCAG 1.4.11) |
 
 Keep the neutral foundation to these shades. Do not add extra grey steps without a demonstrated component need.
@@ -39,9 +39,9 @@ Keep the neutral foundation to these shades. Do not add extra grey steps without
 
 | Token | Name | Hex | Use |
 |---|---|---|---|
-| `--forge-success` | Green | `#55B86A` | Successful operations and positive status |
-| `--forge-warning` | Amber | `#E6C75A` | Warnings and attention required |
-| `--forge-error` | Red | `#DA6258` | Errors and failed states |
+| `--forge-success` | Green | `#5CB06A` | Successful operations and positive status |
+| `--forge-warning` | Amber | `#BCA434` | Warnings and attention required |
+| `--forge-error` | Red | `#F27978` | Errors and failed states |
 | `--forge-info` | Steel blue | `#5596B5` | Informational status |
 | `--forge-progress` | Steel blue | `#5596B5` | In progress: running, syncing, queued |
 
@@ -117,7 +117,7 @@ Keep these meanings consistent across applications. Do not use orange and blue i
   /* FORGE — neutral foundation */
   --forge-bg: #0C0E10;
   --forge-surface: #191D21;
-  --forge-border: #30383E;
+  --forge-border: #363E44;
   --forge-border-control: #5F6B73;
 
   /* Text */
@@ -132,9 +132,9 @@ Keep these meanings consistent across applications. Do not use orange and blue i
   --forge-blue-hover: #70B7CE;
 
   /* Status */
-  --forge-success: #55B86A;
-  --forge-warning: #E6C75A;
-  --forge-error: #DA6258;
+  --forge-success: #5CB06A;
+  --forge-warning: #BCA434;
+  --forge-error: #F27978;
   --forge-info: var(--forge-blue);
   --forge-progress: var(--forge-blue);
 
