@@ -21,6 +21,7 @@
   --forge-bg: #0C0E10;
   --forge-surface: #191D21;
   --forge-border: #363E44;
+  --forge-hover: #22282D;
   --forge-border-control: #5F6B73;
   --forge-text: #AEB6BB;
   --forge-text-secondary: #808B93;
@@ -39,7 +40,7 @@
                 "Droid Sans Mono", "DejaVu Sans Mono", "Liberation Mono", monospace;
 
   /* Kit names (shared with Ember, used by forge.js and the examples) */
-  --bg: var(--forge-bg); --surface: var(--forge-surface); --surface2: var(--forge-border); --border: var(--forge-border);
+  --bg: var(--forge-bg); --surface: var(--forge-surface); --surface2: var(--forge-hover); --border: var(--forge-border);
   --border-control: var(--forge-border-control);
   --fg: var(--forge-text); --fg2: var(--forge-text-secondary); --muted: var(--forge-text-secondary); /* one secondary grey; --fg2 and --muted are the same */
   --accent: var(--forge-orange); --accent-alt: var(--forge-orange-hover); --on-accent: var(--forge-on-orange);
@@ -74,6 +75,8 @@ a { color: var(--link); text-decoration: underline; text-decoration-color: color
 a:hover { color: var(--link-hover); text-decoration-color: currentColor; }
 small, .muted { color: var(--fg2); }
 .accent { color: var(--accent); }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
 hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
 code { font: inherit; font-size: .93em; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .05em .35em; }
 pre { font: 13px/1.6 var(--mono); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; }
@@ -84,6 +87,9 @@ pre code { color: var(--fg); background: none; border: 0; padding: 0; font-size:
 .hl-attr { color: var(--fg2); }
 .hl-str { color: var(--green); }
 .hl-com { color: var(--muted); font-style: italic; }
+.hl-key { color: var(--accent); }
+.hl-fn { color: var(--link-hover); }
+.hl-num { color: var(--yellow); }
 blockquote { margin: 0 0 1em; padding: .25em 1em; border-left: 2px solid var(--accent); color: var(--fg2); }
 kbd { font: inherit; font-size: .85em; color: var(--fg); background: var(--surface); border: 1px solid var(--border-control); border-bottom-width: 2px; border-radius: var(--radius); padding: 0 .4em; }
 /* thin orange caret */
@@ -118,6 +124,7 @@ kbd { font: inherit; font-size: .85em; color: var(--fg); background: var(--surfa
 .btn-danger:hover { background: var(--red); color: var(--on-accent); }
 .btn-sm { min-height: 28px; padding: 5px 9px; font-size: 12px; }
 .btn-lg { min-height: 44px; padding: 13px 20px; font-size: 15px; }
+.btn-block { display: flex; width: 100%; }
 .btn:disabled { opacity: .45; cursor: not-allowed; background: transparent; color: var(--muted); border-color: var(--border); }
 
 /* Forms */
@@ -139,13 +146,47 @@ progress::-moz-progress-bar { background: var(--data); }
 .check { display: flex; align-items: center; gap: 8px; font-weight: 400; color: var(--fg); font-size: 14px; }
 .field { margin-bottom: var(--gap); }
 .hint { font-size: 12px; color: var(--fg2); margin-top: 4px; }
+/* label with a link on the right, e.g. "Forgot?" */
+.field-head { display: flex; justify-content: space-between; }
+.field-head a { font-size: 13px; }
+/* invalid fields: red edge plus a red hint, so the message carries the meaning */
+input[aria-invalid=true], select[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--red); }
+.hint-error { color: var(--red); }
+/* "or" between two ways of doing something */
+.divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; margin: 20px 0; }
+.divider::before, .divider::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
+/* on/off switch: <label class="switch"><input type="checkbox"><span></span></label> */
+.switch { position: relative; width: 44px; height: 24px; flex: none; }
+.switch input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; cursor: pointer; z-index: 1; }
+.switch span { position: absolute; inset: 0; background: var(--surface2); border: 1px solid var(--border-control); border-radius: 999px; transition: var(--t); }
+.switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: var(--t); }
+.switch input:checked + span { background: var(--blue); border-color: var(--blue); }
+.switch input:checked + span::after { left: 23px; background: var(--bg); }
+.switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* setting row: name and description on the left, its control on the right */
+.setting { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--border); }
+.setting > div:first-child { flex: 1; }
+.setting b { display: block; font-weight: 600; }
+.setting small { font-size: 14px; }
+.setting input[type=range] { width: 160px; }
+@media (max-width: 760px) { .setting { flex-wrap: wrap; } }
+/* buttons that close a form, right-aligned */
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 
 /* Cards: flat panels; accent ones get an orange top edge */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
 .card > :first-child { margin-top: 0; }
 .card > :last-child { margin-bottom: 0; }
 .card-accent { box-shadow: inset 0 2px 0 var(--accent); }
-a.card { transition: border-color var(--t); }
+/* title row: heading on the left, an action or legend on the right */
+.card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.card-head > h2, .card-head > h3 { margin: 0 auto 0 0; }
+.legend { font-size: 12px; font-weight: 400; }
+/* destructive settings */
+.card-danger { border-color: color-mix(in srgb, var(--red) 50%, var(--border)); }
+.card-danger > h2, .card-danger > h3 { color: var(--red); }
+.card-danger > h2 + .setting, .card-danger > h3 + .setting { border-top: 0; }
+a.card { color: var(--fg); text-decoration: none; transition: border-color var(--t); }
 a.card:hover { border-color: var(--border-control); }
 /* a card that links somewhere: its title is a link, so it is blue */
 a.card h3 { color: var(--link); transition: color var(--t); }
@@ -163,6 +204,9 @@ a.card:hover h3 { color: var(--link-hover); }
 .badge { display: inline-block; font: 600 11px/1 var(--font); padding: 4px 7px; border: 1px solid var(--border-control); border-radius: var(--radius); background: var(--surface); color: var(--fg); text-transform: uppercase; letter-spacing: .06em; }
 .badge-accent { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .badge-outline { background: transparent; border-color: var(--blue); color: var(--blue); }
+.badge-success { color: var(--green); }
+.badge-warning { color: var(--yellow); }
+.badge-danger { color: var(--red); }
 /* in progress: blue with a pulsing dot */
 .badge-progress { border-color: var(--progress); color: var(--progress); }
 .badge-progress::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; vertical-align: 1px; border-radius: 50%; background: currentColor; animation: forge-pulse 1.4s ease-in-out infinite; }
@@ -194,6 +238,65 @@ tr.selected:hover { background: var(--selection); }
 .nav > * { flex: none; white-space: nowrap; }
 .nav input[type=search] { flex: 0 1 240px; min-width: 120px; }
 @media (max-width: 640px) { .nav { padding: 0 8px; gap: 0; } .nav input[type=search] { display: none; } }
+
+/* Stat tiles: <div class="card stat"> with .label, .value and .delta (.up / .down) */
+.stat .label { font-size: 13px; color: var(--muted); }
+.stat .value { font-size: 1.8rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; margin: 4px 0; }
+.stat .delta { font-size: 13px; }
+.stat .up { color: var(--green); }
+.stat .down { color: var(--red); }
+
+/* Activity list: a status dot, then text and a time */
+.activity { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.activity li { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.activity li:last-child { border: 0; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex: none; }
+.dot-info { background: var(--blue); }
+.dot-success { background: var(--green); }
+.dot-warning { background: var(--yellow); }
+.dot-danger { background: var(--red); }
+.dot-muted { background: var(--muted); }
+
+/* Bar chart, one series: bars are blue data, .hi marks the one value to look at (orange).
+   <div class="chart"><div class="chart-axis">…</div><div class="chart-plot">
+     <div class="chart-bar" style="--h:48%" data-label="Mon"><span class="chart-tip">…</span></div>… */
+.chart { display: grid; grid-template-columns: 40px 1fr; gap: 8px; height: 220px; margin-top: 12px; }
+.card-head + .chart { margin-top: 4px; }
+.chart-axis { display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; color: var(--muted); text-align: right; padding-bottom: 22px; }
+.chart-plot { position: relative; display: flex; align-items: flex-end; gap: 2px; padding-bottom: 22px;
+  background: repeating-linear-gradient(to top, var(--border) 0 1px, transparent 1px 49.5px); }
+.chart-bar { flex: 1; position: relative; height: var(--h); background: var(--data); border-radius: 2px 2px 0 0; }
+.chart-bar.hi { background: var(--data-hi); }
+.chart-bar::after { content: attr(data-label); position: absolute; bottom: -22px; left: 0; right: 0; text-align: center; font-size: 12px; color: var(--muted); }
+.chart-bar:hover { background: var(--link-hover); }
+.chart-bar.hi:hover { background: var(--accent-alt); }
+.chart-tip { display: none; position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 1;
+  background: var(--surface2); border: 1px solid var(--border-control); border-radius: var(--radius); padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+.chart-bar:hover .chart-tip { display: block; }
+
+/* Side navigation: a vertical list of sections; a row that scrolls sideways below 800px */
+.sidenav a { display: block; padding: 8px 12px; border-radius: var(--radius); color: var(--fg2); font-size: 14px; text-decoration: none; }
+.sidenav a:hover { color: var(--fg); background: var(--surface2); }
+.sidenav a.active { color: var(--fg); background: var(--surface2); box-shadow: inset 3px 0 0 var(--accent); }
+@media (max-width: 800px) {
+  .sidenav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border); }
+  .sidenav a { flex: none; white-space: nowrap; border-radius: 0; }
+  .sidenav a.active { background: none; box-shadow: inset 0 -2px 0 var(--accent); }
+}
+
+/* Avatar: initials in an orange circle */
+.avatar { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--bg); font-weight: 700; }
+
+/* Byline: avatar, then author and date */
+.byline { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
+.byline b { color: var(--fg); font-weight: 400; }
+
+/* Long-form reading: <article class="prose"> */
+.prose { font-size: 16px; line-height: 1.75; }
+.prose h2 { font-size: 1.5rem; }
+.prose figure { margin: 24px 0 32px; }
+.prose figure img { display: block; width: 100%; height: auto; margin: 0 auto 8px; }
+.prose figcaption { font-size: 14px; color: var(--muted); text-align: center; }
 
 /* Hero: text beside an illustration */
 .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 32px; align-items: center; }
@@ -286,6 +389,8 @@ tr.selected:hover { background: var(--selection); }
 .menu-list a { display: flex; justify-content: space-between; gap: 16px; padding: 6px 10px; border-radius: 2px; color: var(--fg); text-decoration: none; }
 .menu-list a:hover, .menu-list a:focus { background: var(--surface2); outline: none; }
 .menu-list a small { color: var(--muted); }
+/* hints brighten on the hover background so they stay readable */
+.menu-list a:hover small, .menu-list a:focus small, .palette-list li.active small { color: var(--fg); }
 .menu-list hr { margin: 4px 0; border-top: 1px solid var(--border); }
 
 /* Spec-sheet variant: <nav class="menubar menubar-spec">
@@ -300,6 +405,7 @@ tr.selected:hover { background: var(--selection); }
   border-radius: 4px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .06);
   transition: border-color var(--t), color var(--t), transform var(--t);
 }
+.menu > button:hover .fkey { color: var(--fg); }
 .menubar-spec .menu > button:hover .fkey { border-color: var(--fg2); }
 .menubar-spec .menu.open > button .fkey { color: var(--accent); border-color: var(--accent); border-bottom-width: 1px; transform: translateY(2px); }
 .menubar-spec .brand { gap: 12px; margin: 0; padding: 0 22px 0 18px; border-right: 1px solid var(--border); font-size: 28px; letter-spacing: .1em; }

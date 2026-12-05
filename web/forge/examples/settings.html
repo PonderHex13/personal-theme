@@ -5,36 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Settings · FORGE example</title>
 <link rel="stylesheet" href="../forge.css">
-<style>
-  .wrap { display: grid; grid-template-columns: 200px 1fr; gap: 40px; max-width: 980px; margin: 32px auto; padding: 0 var(--gap); }
-  /* settings sections: a list beside the form; a row of links on small screens */
-  .settings-nav a { display: block; padding: 8px 12px; border-radius: var(--radius); color: var(--muted); text-decoration: none; }
-  .settings-nav a:hover { color: var(--fg); background: var(--surface); }
-  .settings-nav a.active { color: var(--fg); background: var(--surface2); box-shadow: inset 3px 0 0 var(--accent); }
-  .section { margin-bottom: 24px; }
-  .section h2 { margin: 0 0 4px; font-size: 1.2rem; }
-  .setting { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--border); }
-  .setting > div:first-child { flex: 1; }
-  .setting b { display: block; font-weight: 600; }
-  .setting small { font-size: 14px; }
-  /* toggle switch */
-  .switch { position: relative; width: 44px; height: 24px; flex: none; }
-  .switch input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; cursor: pointer; z-index: 1; }
-  .switch span { position: absolute; inset: 0; background: var(--surface2); border: 1px solid var(--border); border-radius: 999px; transition: .15s; }
-  .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: .15s; }
-  .switch input:checked + span { background: var(--blue); border-color: var(--blue); }
-  .switch input:checked + span::after { left: 23px; background: var(--bg); }
-  .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .danger { border-color: color-mix(in srgb, var(--red) 50%, var(--border)); }
-  .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
-  @media (max-width: 760px) {
-    .wrap { grid-template-columns: 1fr; gap: 16px; margin: 16px auto; }
-    .settings-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border); }
-    .settings-nav a { flex: none; white-space: nowrap; border-radius: 0; }
-    .settings-nav a.active { background: none; box-shadow: inset 0 -2px 0 var(--accent); }
-    .setting { flex-wrap: wrap; }
-  }
-</style>
+<link rel="stylesheet" href="settings.css">
 </head>
 <body>
 <nav class="nav">
@@ -45,7 +16,7 @@
 </nav>
 
 <div class="wrap">
-  <aside class="settings-nav">
+  <aside class="sidenav">
     <a class="active" href="#">Profile</a>
     <a href="#">Notifications</a>
     <a href="#">Appearance</a>
@@ -54,12 +25,12 @@
   </aside>
 
   <main>
-    <h1 style="margin-top:0">Settings</h1>
+    <h1>Settings</h1>
     <div class="alert alert-success">Your changes were saved.</div>
 
     <div class="card section">
       <h2>Profile</h2>
-      <p class="muted" style="font-size:14px">This information is shown on your public page.</p>
+      <p class="muted">This information is shown on your public page.</p>
       <div class="row">
         <div class="field"><label for="fn">First name</label><input type="text" id="fn" value="Miha"></div>
         <div class="field"><label for="ln">Last name</label><input type="text" id="ln" placeholder="Optional"></div>
@@ -95,13 +66,13 @@
       </div>
       <div class="setting">
         <div><b>Font size</b><small class="muted">Applies to the whole app.</small></div>
-        <input type="range" min="12" max="22" value="16" style="width:160px">
+        <input type="range" min="12" max="22" value="16" aria-label="Font size">
       </div>
     </div>
 
-    <div class="card section danger">
-      <h2 style="color:var(--red)">Danger zone</h2>
-      <div class="setting" style="border-top:0">
+    <div class="card card-danger section">
+      <h2>Danger zone</h2>
+      <div class="setting">
         <div><b>Delete account</b><small class="muted">This permanently removes your data. It cannot be undone.</small></div>
         <button class="btn btn-danger">Delete account</button>
       </div>

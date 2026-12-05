@@ -1,0 +1,16 @@
+/* Dashboard example: page layout only. Components come from forge.css, which loads first. */
+/* page layout: side navigation beside the content; one column below 800px */
+.layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 49px); }
+.sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 16px 10px; }
+.content { padding: 24px 32px; min-width: 0; }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; }
+.head h1 { margin: 0; font-size: 1.6rem; margin-right: auto; }
+.head select { width: auto; }
+.nav input[type=search] { width: 240px; padding: 6px 10px; }
+.two { display: grid; grid-template-columns: 2fr 1fr; gap: var(--gap); margin: var(--gap) 0; }
+@media (max-width: 800px) {
+  .layout, .two { grid-template-columns: 1fr; }
+  .layout { min-height: 0; }
+  .sidebar { padding: 8px; border-right: 0; }
+}
+@media (max-width: 640px) { .content { padding: 16px; } .head h1 { flex-basis: 100%; } .head select { flex: 1; } }

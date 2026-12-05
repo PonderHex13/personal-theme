@@ -5,47 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FORGE docs</title>
 <link rel="stylesheet" href="forge.css">
-<style>
-  /* docs-page layout only */
-  /* content column centred on the screen; sidebar sits in the left margin */
-  .docs { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 1080px) minmax(220px, 1fr); margin: 0 auto; padding: 0 var(--gap); }
-  .side { position: sticky; top: 58px; height: calc(100vh - 88px); overflow-y: auto; }
-  main { --pad: 40px; --bp-bleed: var(--pad); padding: 8px var(--pad) 80px; min-width: 0; }
-  .editor-head { margin: -8px calc(-1 * var(--pad)) 16px; }
-  section { padding-top: 16px; scroll-margin-top: 130px; }
-  .demo { border: 1px solid var(--border); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; padding: 24px; margin-top: 16px; }
-  .demo + pre { margin-top: 0; border-radius: 0 0 var(--radius) var(--radius); position: relative; }
-  .copy { position: absolute; top: 8px; right: 8px; }
-  .sw { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
-  .sw div { height: 56px; }
-  .sw p { margin: 6px 10px; font: 12px/1.4 var(--mono); color: var(--muted); }
-  .sw b { color: var(--fg); font-weight: 600; }
-  .demo .row > div:not(.card) { background: var(--surface2); border-radius: 0; padding: 10px; text-align: center; font-size: 14px; }
-  /* too narrow for a centred column plus sidebar: sidebar and content side by side */
-  @media (max-width: 1251px) { .docs { grid-template-columns: 220px minmax(0, 1fr); } }
-  /* phones and small tablets: one column; the sidebar becomes a drawer (see .drawer in forge.css) */
-  @media (max-width: 800px) { .docs { grid-template-columns: 1fr; padding: 0; } .docs > .side { border-left: 0; } }
-  @media (max-width: 640px) { main { --pad: 16px; } .demo { padding: 16px; } }
-  /* sidebar as a panel next to the content */
-  .docs > .side { justify-self: end; width: 220px; background: var(--surface); border-left: 1px solid var(--border); padding: 8px 0 24px; }
-  /* IDE-style tree: groups are folders, links are files */
-  .tree { font-size: 13px; }
-  .tree details + details { margin-top: 4px; }
-  .tree summary { display: flex; align-items: center; gap: 6px; padding: 5px 12px; cursor: pointer; list-style: none; user-select: none; }
-  .tree summary::-webkit-details-marker { display: none; }
-  .tree summary:hover { background: var(--surface2); }
-  .tree summary::before { content: ""; flex: none; width: 12px; height: 12px; background: var(--muted); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M6 4l4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat; transition: transform var(--t); }
-  .tree details[open] > summary::before { transform: rotate(90deg); }
-  .tree h4 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg); }
-  .tree h4::before { content: ""; flex: none; width: 15px; height: 15px; background: var(--fg2); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M1.5 3.5h4.2l1.6 1.6h7.2v7.4h-13z'/%3E%3C/svg%3E") center / contain no-repeat; }
-  .tree details[open] > summary h4::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M1.5 12.5v-9h4.2l1.6 1.6h6.2v2'/%3E%3Cpath d='M1.5 12.5l2-5.4h11.5l-2 5.4z'/%3E%3C/svg%3E"); }
-  .tree a { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 43px; border: 0; color: var(--fg2); text-decoration: none; white-space: nowrap;
-             background: linear-gradient(var(--border), var(--border)) 17px 0 / 1px 100% no-repeat; }
-  .tree a::before { content: ""; flex: none; width: 13px; height: 13px; background: var(--muted); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M3.5 1.5h6l3 3v10h-9z'/%3E%3Cpath d='M9.5 1.5v3h3'/%3E%3C/svg%3E") center / contain no-repeat; }
-  .tree a:hover { color: var(--fg); background-color: var(--surface2); }
-  .tree a.active { color: var(--fg); background-color: var(--bg); box-shadow: inset 2px 0 0 var(--accent); }
-  .tree a.active::before { background: var(--accent); }
-</style>
+<link rel="stylesheet" href="docs.css">
 </head>
 <body>
 
@@ -68,10 +28,14 @@
     <ul class="menu-list">
       <li><a href="#buttons">Buttons</a></li>
       <li><a href="#forms">Forms</a></li>
+      <li><a href="#settings">Switches &amp; settings</a></li>
       <li><a href="#cards">Cards</a></li>
       <li><a href="#alerts">Alerts</a></li>
       <li><a href="#badges">Badges</a></li>
       <li><a href="#tables">Tables</a></li>
+      <li><a href="#data">Stats &amp; charts</a></li>
+      <li><a href="#activity">Activity &amp; avatar</a></li>
+      <li><a href="#sidenav">Side navigation</a></li>
       <li><hr></li>
       <li><a href="#menubar">Menu bar</a></li>
       <li><a href="#palette">Command palette</a></li>
@@ -112,11 +76,15 @@
     <summary><h4>Components</h4></summary>
     <a href="#buttons">Buttons</a>
     <a href="#forms">Forms</a>
+    <a href="#settings">Switches &amp; settings</a>
     <a href="#cards">Cards</a>
     <a href="#alerts">Alerts</a>
     <a href="#badges">Badges</a>
     <a href="#tables">Tables</a>
+    <a href="#data">Stats &amp; charts</a>
+    <a href="#activity">Activity &amp; avatar</a>
     <a href="#nav">Navbar</a>
+    <a href="#sidenav">Side navigation</a>
   </details>
   <details open>
     <summary><h4>Navigation</h4></summary>
@@ -154,13 +122,13 @@
   <div class="bp-dots" aria-hidden="true"><span></span><span></span><span></span></div>
   </div>
   <p>Add <code>.cursor</code> to any element for a solid block cursor. The background is plain graphite. The blueprint band above is <code>.bp-bg</code>: a <code>.bp-copy</code> column and a <code>.bp-stage</code> of drawings, made by <code>tools/blueprint.py</code>; add <code>.bp-carousel</code> to fade between three of them.</p>
-  <p>Every colour is a CSS variable, e.g. <code>var(--accent)</code> or <code>var(--forge-orange)</code>, so you can use them in your own styles. Copy the <code>fonts/</code> folder next to the stylesheet; it holds Noto Sans Mono with full č š ž ć đ support.</p>
+  <p>Every colour is a CSS variable, e.g. <code>var(--accent)</code> or <code>var(--forge-orange)</code>, so you can use them in your own styles. Put a page's own layout in its own stylesheet, linked after <code>forge.css</code>, as the example pages do. Copy the <code>fonts/</code> folder next to the stylesheet; it holds Noto Sans Mono with full č š ž ć đ support.</p>
 </section>
 
 <section id="colors">
   <h2>Colors</h2>
   <p>Defined in <code>forge-design-system.md</code>. Orange is you and action: identity, primary buttons, where you are, focus. Blue is the system and information: links, selection, progress, data. Status colours always come with a label or icon.</p>
-  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
+  <div class="grid swatches">
     <div class="sw"><div style="background:var(--bg)"></div><p><b>--bg</b><br>Obsidian · #0C0E10</p></div>
     <div class="sw"><div style="background:var(--surface)"></div><p><b>--surface</b><br>Graphite · #191D21</p></div>
     <div class="sw"><div style="background:var(--border)"></div><p><b>--border</b><br>Steel · #363E44</p></div>
@@ -182,12 +150,13 @@
   <h2>Typography</h2>
   <p>Plain HTML elements are styled by default, no classes needed.</p>
   <div class="demo">
-    <h3 style="margin-top:0">Heading three</h3>
+    <h3>Heading three</h3>
     <p>Body text with a <a href="#">link</a>, some <code>inline code</code>, a <kbd>Ctrl</kbd> + <kbd>K</kbd> shortcut and <span class="accent">accent text</span>.</p>
     <p class="muted">Muted text for secondary information.</p>
     <blockquote>A blockquote with an orange rule.</blockquote>
     <p lang="sl">Slovenščina: Čeprav je žična povezava šibka, so vse naprave še dosegljive. Đurđa je preverila 12 strežnikov.</p>
   </div>
+  <p>For long reading, put the text in <code>&lt;article class="prose"&gt;</code>: larger type, more line height, and centred figures with captions. Code samples can use <code>.hl-key</code>, <code>.hl-str</code>, <code>.hl-fn</code>, <code>.hl-num</code> and <code>.hl-com</code>.</p>
 </section>
 
 <section id="containers">
@@ -251,7 +220,7 @@
 <section id="forms">
   <h2>Forms</h2>
   <div class="demo">
-    <form class="container-sm" style="margin:0" onsubmit="return false">
+    <form class="container-sm">
       <div class="field">
         <label for="email">Email</label>
         <input type="email" id="email" placeholder="you@example.com">
@@ -275,22 +244,71 @@
       <button class="btn btn-primary">Send</button>
     </form>
   </div>
+  <p>Mark a field that failed with <code>aria-invalid="true"</code> and say why in a <code>.hint-error</code>; the red edge alone isn't enough. <code>.field-head</code> puts a link beside the label, <code>.divider</code> separates two ways of doing the same thing, and <code>.btn-block</code> makes a button full width.</p>
+  <div class="demo">
+    <form class="container-sm">
+      <div class="field">
+        <div class="field-head"><label for="pw">Password</label><a href="#forms">Forgot?</a></div>
+        <input type="password" id="pw" value="hunter2" aria-invalid="true" aria-describedby="pw-err">
+        <div class="hint hint-error" id="pw-err">Password is incorrect</div>
+      </div>
+      <button class="btn btn-primary btn-block">Sign in</button>
+      <div class="divider">or</div>
+      <button class="btn btn-block">Continue with a passkey</button>
+    </form>
+  </div>
+</section>
+
+<section id="settings">
+  <h2>Switches &amp; settings</h2>
+  <p>A <code>.setting</code> row puts a name and description on the left and its control on the right. <code>.switch</code> is an on/off checkbox; give it an <code>aria-label</code>. <code>.card-danger</code> holds actions that can't be undone, and <code>.actions</code> right-aligns the buttons that close a form.</p>
+  <div class="demo">
+    <div class="setting">
+      <div><b>Email updates</b><small class="muted">A weekly summary of activity.</small></div>
+      <label class="switch"><input type="checkbox" checked aria-label="Email updates"><span></span></label>
+    </div>
+    <div class="setting">
+      <div><b>Font size</b><small class="muted">Applies to the whole app.</small></div>
+      <input type="range" min="12" max="22" value="16" aria-label="Font size">
+    </div>
+    <div class="card card-danger">
+      <h3>Danger zone</h3>
+      <div class="setting">
+        <div><b>Delete account</b><small class="muted">It cannot be undone.</small></div>
+        <button class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost">Cancel</button>
+      <button class="btn btn-primary">Save changes</button>
+    </div>
+  </div>
 </section>
 
 <section id="cards">
   <h2>Cards</h2>
   <div class="demo">
     <div class="row">
-      <div class="card" style="text-align:left">
+      <div class="card">
         <h3>Plain card</h3>
         <p class="muted">A surface for grouping content.</p>
         <button class="btn btn-sm">Action</button>
       </div>
-      <div class="card card-accent" style="text-align:left">
+      <div class="card card-accent">
         <h3>Accent card</h3>
         <p class="muted">Orange top border for emphasis.</p>
         <button class="btn btn-primary btn-sm">Action</button>
       </div>
+    </div>
+  </div>
+  <p><code>.card-head</code> is a title row: the heading on the left, an action or a <code>.legend</code> on the right. A card that is a link (<code>&lt;a class="card"&gt;</code>) gets a blue title.</p>
+  <div class="demo">
+    <div class="card">
+      <div class="card-head">
+        <h3>Recent orders</h3>
+        <a class="btn btn-ghost btn-sm" href="#cards">View all →</a>
+      </div>
+      <p class="muted">Card content.</p>
     </div>
   </div>
 </section>
@@ -313,6 +331,9 @@
       <span class="badge badge-accent">New</span>
       <span class="badge badge-outline">Beta</span>
       <span class="badge badge-progress">Running</span>
+      <span class="badge badge-success">✓ Shipped</span>
+      <span class="badge badge-warning">! Late</span>
+      <span class="badge badge-danger">↺ Refunded</span>
     </div>
   </div>
 </section>
@@ -332,14 +353,59 @@
   </div>
 </section>
 
+<section id="data">
+  <h2>Stats &amp; charts</h2>
+  <p>Stat tiles show one number with its change; <code>.up</code> is green, <code>.down</code> red, and the arrow says it too. The bar chart is one series: bars are blue data, <code>.hi</code> marks the one to look at in orange. Set each bar's height with <code>--h</code> and its label with <code>data-label</code>; <code>.chart-tip</code> shows on hover.</p>
+  <div class="demo">
+    <div class="grid">
+      <div class="card stat"><div class="label">Revenue</div><div class="value">€12,480</div><div class="delta up">▲ 8.2% vs last week</div></div>
+      <div class="card stat"><div class="label">Refunds</div><div class="value">4</div><div class="delta down">▼ 2 more than last week</div></div>
+    </div>
+    <div class="chart">
+      <div class="chart-axis"><span>80</span><span>40</span><span>0</span></div>
+      <div class="chart-plot">
+        <div class="chart-bar" style="--h:48%" data-label="Mon"><span class="chart-tip">Mon · 38</span></div>
+        <div class="chart-bar" style="--h:62%" data-label="Tue"><span class="chart-tip">Tue · 50</span></div>
+        <div class="chart-bar hi" style="--h:85%" data-label="Wed"><span class="chart-tip">Wed · 68 (best)</span></div>
+        <div class="chart-bar" style="--h:55%" data-label="Thu"><span class="chart-tip">Thu · 44</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="activity">
+  <h2>Activity &amp; avatar</h2>
+  <p>An activity list pairs a status dot (<code>.dot-info</code>, <code>-success</code>, <code>-warning</code>, <code>-danger</code>, <code>-muted</code>) with words that say what happened. <code>.avatar</code> shows initials; in a <code>.byline</code> it sits beside the author and date.</p>
+  <div class="demo">
+    <ul class="activity">
+      <li><span class="dot dot-info"></span><div>New order <b>#1042</b><br><small>2 min ago</small></div></li>
+      <li><span class="dot dot-danger"></span><div>Refund requested<br><small>1 h ago</small></div></li>
+    </ul>
+    <hr>
+    <div class="byline"><div class="avatar">M</div><div><b>Miha</b><br>3 Dec 2026 · 4 min read</div></div>
+  </div>
+</section>
+
 <section id="nav">
   <h2>Navbar</h2>
-  <div class="demo" style="padding:0;overflow:hidden">
-    <nav class="nav" style="border-bottom:0">
+  <div class="demo demo-flush">
+    <nav class="nav">
       <a class="brand" href="#">Brand</a>
       <a class="active" href="#">Home</a>
       <a href="#">Projects</a>
       <a href="#">About</a>
+    </nav>
+  </div>
+</section>
+
+<section id="sidenav">
+  <h2>Side navigation</h2>
+  <p>A vertical list of a page's sections. Below 800px it becomes a row that scrolls sideways, with the current one underlined.</p>
+  <div class="demo">
+    <nav class="sidenav" aria-label="Demo">
+      <a class="active" href="#sidenav">Profile</a>
+      <a href="#sidenav">Notifications</a>
+      <a href="#sidenav">Security</a>
     </nav>
   </div>
 </section>
@@ -349,8 +415,8 @@
   <p>A menu bar that sticks to the top. Each item can have a shortcut key: give it <code>data-key="F2"</code> and pressing <kbd>F2</kbd> opens it; the key shows as a small hint. Use <kbd>↑</kbd> <kbd>↓</kbd> to move inside a menu, <kbd>←</kbd> <kbd>→</kbd> to switch menus, <kbd>Esc</kbd> to close. Plain links work too. Needs <code>forge.js</code>.</p>
   <p class="muted">Avoid F5 (reload), F11 (full screen) and F12 (dev tools); browsers keep those.</p>
   <p>On small screens, put the page's navigation in a side panel: give it <code>class="drawer" id="nav"</code> and add <code>&lt;button class="drawer-toggle" aria-controls="nav"&gt;Menu&lt;/button&gt;</code> to the bar. Below 800px the button shows and the panel slides in from the left; above that it stays where the page puts it. This page does it with the contents tree. Needs <code>forge.js</code>.</p>
-  <div class="demo" style="padding:0 0 140px">
-    <nav class="menubar" style="position:static" aria-label="Demo">
+  <div class="demo demo-menu">
+    <nav class="menubar" aria-label="Demo">
       <a class="brand" href="#menubar">APP</a>
       <div class="menu">
         <button><span class="fkey">F6</span>File</button>
@@ -439,10 +505,10 @@
   <h2>Examples</h2>
   <p>Full pages built only from the kit, to see how the components look together.</p>
   <div class="grid">
-    <a class="card card-accent" href="examples/login.html" style="text-decoration:none;color:var(--fg)"><h3>Sign in</h3><p class="muted">Centered form, error state, secondary action.</p></a>
-    <a class="card card-accent" href="examples/dashboard.html" style="text-decoration:none;color:var(--fg)"><h3>Dashboard</h3><p class="muted">Sidebar, stat tiles, bar chart, activity, table.</p></a>
-    <a class="card card-accent" href="examples/blog.html" style="text-decoration:none;color:var(--fg)"><h3>Blog post</h3><p class="muted">Long-form reading, code blocks, quotes.</p></a>
-    <a class="card card-accent" href="examples/settings.html" style="text-decoration:none;color:var(--fg)"><h3>Settings</h3><p class="muted">Tabs, toggles, radios, slider, danger zone.</p></a>
+    <a class="card card-accent" href="examples/login.html"><h3>Sign in</h3><p class="muted">Centered form, error state, secondary action.</p></a>
+    <a class="card card-accent" href="examples/dashboard.html"><h3>Dashboard</h3><p class="muted">Sidebar, stat tiles, bar chart, activity, table.</p></a>
+    <a class="card card-accent" href="examples/blog.html"><h3>Blog post</h3><p class="muted">Long-form reading, code blocks, quotes.</p></a>
+    <a class="card card-accent" href="examples/settings.html"><h3>Settings</h3><p class="muted">Tabs, toggles, radios, slider, danger zone.</p></a>
   </div>
 </section>
 
@@ -458,43 +524,6 @@
   <span class="sb-right" data-sb="scroll"></span>
 </footer>
 <script src="forge.js" defer></script>
-<script>
-  // Colour HTML source: tags blue, attributes grey, values green, comments muted.
-  function highlightHTML(src) {
-    var s = src.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    return s.replace(/&lt;!--[\s\S]*?--&gt;|(&lt;\/?)([a-zA-Z][\w-]*)((?:\s+[^\s="&]+(?:="[^"]*")?)*)(\s*\/?&gt;)/g,
-      function (m, open, tag, attrs, close) {
-        if (!tag) return '<span class="hl-com">' + m + '</span>';
-        attrs = attrs.replace(/(\s+)([^\s="&]+)(?:=("[^"]*"))?/g, function (_, sp, name, val) {
-          return sp + '<span class="hl-attr">' + name + '</span>' + (val ? '<span class="hl-punc">=</span><span class="hl-str">' + val + '</span>' : '');
-        });
-        return '<span class="hl-punc">' + open + '</span><span class="hl-tag">' + tag + '</span>' + attrs + '<span class="hl-punc">' + close + '</span>';
-      });
-  }
-  // Static HTML snippets in the docs get the same colours.
-  document.querySelectorAll('pre > code').forEach(function (code) {
-    if (code.textContent.trim().charAt(0) === '<') code.innerHTML = highlightHTML(code.textContent);
-  });
-  // Show the HTML of every demo in a code block below it, with a copy button.
-  document.querySelectorAll('.demo').forEach(function (demo) {
-    var lines = demo.innerHTML.replace(/^\n+|\s+$/g, '').split('\n');
-    var indent = Math.min.apply(null, lines.filter(function (l) { return l.trim(); })
-      .map(function (l) { return l.match(/^ */)[0].length; }));
-    var pre = document.createElement('pre');
-    var code = document.createElement('code');
-    code.innerHTML = highlightHTML(lines.map(function (l) { return l.slice(indent); }).join('\n'));
-    var btn = document.createElement('button');
-    btn.className = 'btn btn-ghost btn-sm copy';
-    btn.textContent = 'Copy';
-    btn.onclick = function () {
-      navigator.clipboard.writeText(code.textContent);
-      btn.textContent = 'Copied!';
-      setTimeout(function () { btn.textContent = 'Copy'; }, 1200);
-    };
-    pre.appendChild(btn);
-    pre.appendChild(code);
-    demo.after(pre);
-  });
-</script>
+<script src="docs.js" defer></script>
 </body>
 </html>

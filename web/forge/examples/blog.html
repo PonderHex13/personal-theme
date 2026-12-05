@@ -5,15 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blog post · FORGE example</title>
 <link rel="stylesheet" href="../forge.css">
-<style>
-  article { font-size: 16px; line-height: 1.75; }
-  article h2 { font-size: 1.5rem; }
-  .meta { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; margin-bottom: 32px; }
-  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--bg); display: grid; place-items: center; font-weight: 700; }
-  figcaption { font-size: 14px; color: var(--muted); text-align: center; margin-bottom: 32px; }
-  .k { color: var(--accent); } .s { color: var(--green); } .c { color: var(--muted); font-style: italic; } .f { color: var(--link-hover); } .n { color: var(--yellow); }
-  footer { border-top: 1px solid var(--border); margin-top: 48px; padding: 24px 0 64px; }
-</style>
+<link rel="stylesheet" href="blog.css">
 </head>
 <body>
 <nav class="nav">
@@ -23,34 +15,36 @@
   <a href="../index.html#examples">← Docs</a>
 </nav>
 
-<main class="container container-sm panel" style="padding:0 40px">
-  <article>
-    <p style="margin:40px 0 8px"><span class="badge badge-outline">Design</span></p>
-    <h1 style="margin-top:0">One palette to theme everything</h1>
-    <div class="meta">
+<main class="container container-sm panel">
+  <article class="prose">
+    <p class="post-head"><span class="badge badge-outline">Design</span></p>
+    <h1>One palette to theme everything</h1>
+    <div class="byline">
       <div class="avatar">M</div>
-      <div><span style="color:var(--fg)">Miha</span><br>3 Dec 2026 · 4 min read</div>
+      <div><b>Miha</b><br>3 Dec 2026 · 4 min read</div>
     </div>
 
     <p>Most desktops end up as a patchwork: the terminal is one colour scheme, the editor another, and the browser does whatever it wants. The fix is simple — define colours <strong>once</strong> and generate everything else from them.</p>
 
-    <img src="../blueprint/pc.svg" alt="Isometric wireframe of a water-cooled desktop PC" style="width:100%;max-width:520px;display:block;margin:24px auto 8px">
-    <figcaption>Fig. 1: the machine this all runs on.</figcaption>
+    <figure>
+      <img src="../blueprint/pc.svg" alt="Isometric wireframe of a water-cooled desktop PC">
+      <figcaption>Fig. 1: the machine this all runs on.</figcaption>
+    </figure>
 
     <h2>Start with a palette file</h2>
     <p>Keep about sixteen colours in one place. A few greys for surfaces, one text colour, one <span class="accent">accent</span>, and six syntax colours for terminals and code.</p>
 
-<pre><code><span class="c"># palette.toml</span>
-<span class="k">accent</span> = <span class="s">"#D97835"</span>
-<span class="k">bg</span>     = <span class="s">"#0C0E10"</span>
-<span class="k">fg</span>     = <span class="s">"#AEB6BB"</span></code></pre>
+<pre><code><span class="hl-com"># palette.toml</span>
+<span class="hl-key">accent</span> = <span class="hl-str">"#D97835"</span>
+<span class="hl-key">bg</span>     = <span class="hl-str">"#0C0E10"</span>
+<span class="hl-key">fg</span>     = <span class="hl-str">"#AEB6BB"</span></code></pre>
 
     <h2>Generate, don't copy</h2>
     <p>A tiny script fills templates for each app. Change a colour, run <code>./build.py</code>, and every app follows.</p>
 
-<pre><code><span class="k">for</span> tpl <span class="k">in</span> templates.<span class="f">rglob</span>(<span class="s">"*"</span>):
-    dest.<span class="f">write_text</span>(<span class="f">Template</span>(tpl.<span class="f">read_text</span>()).<span class="f">substitute</span>(vars))  <span class="c"># fill colours</span>
-    count += <span class="n">1</span></code></pre>
+<pre><code><span class="hl-key">for</span> tpl <span class="hl-key">in</span> templates.<span class="hl-fn">rglob</span>(<span class="hl-str">"*"</span>):
+    dest.<span class="hl-fn">write_text</span>(<span class="hl-fn">Template</span>(tpl.<span class="hl-fn">read_text</span>()).<span class="hl-fn">substitute</span>(vars))  <span class="hl-com"># fill colours</span>
+    count += <span class="hl-num">1</span></code></pre>
 
     <blockquote>If a colour is in more than one file, it will eventually drift.</blockquote>
 
@@ -65,8 +59,8 @@
 
   <footer>
     <div class="row">
-      <a class="card" href="#" style="text-decoration:none"><small>← Previous</small><br><span style="color:var(--fg)">Choosing a terminal font</span></a>
-      <a class="card" href="#" style="text-decoration:none;text-align:right"><small>Next →</small><br><span style="color:var(--fg)">Theming Firefox</span></a>
+      <a class="card" href="#"><small>← Previous</small><br><span>Choosing a terminal font</span></a>
+      <a class="card text-right" href="#"><small>Next →</small><br><span>Theming Firefox</span></a>
     </div>
   </footer>
 </main>
