@@ -1,5 +1,7 @@
 /* FORGE — industrial web kit. Tokens from forge-design-system.md.
-   Same class names as the Ember kit, so pages can switch stylesheet. */
+   Everything is in the "forge" cascade layer, so a page's own CSS (unlayered)
+   always overrides the kit, whatever the selector specificity. */
+@layer forge {
 
 @font-face {
   font-family: "Noto Sans Mono"; font-style: normal; font-weight: 400 700; font-display: swap;
@@ -227,14 +229,14 @@ tr.selected, tr[aria-selected=true], .selected { background: var(--selection); b
 tr.selected:hover { background: var(--selection); }
 
 /* Nav */
-.nav { display: flex; gap: 4px; align-items: center; padding: 0 var(--gap); height: 48px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.nav { display: flex; gap: 4px; align-items: center; padding: 0 var(--gap); height: 48px; background: var(--surface); border-bottom: 1px solid var(--border);
+  overflow-x: auto; scrollbar-width: none; }
 .nav a { align-self: stretch; display: flex; align-items: center; color: var(--fg2); text-decoration: none; padding: 0 10px; border-bottom: 2px solid transparent; font-weight: 600; }
 .nav a:hover { color: var(--fg); }
 .nav a.active { color: var(--fg); border-bottom-color: var(--accent); }
 .nav .brand { color: var(--fg); margin-right: auto; padding-left: 0; letter-spacing: .08em; }
 .nav .brand::before, .menubar .brand::before { content: ""; width: 10px; height: 10px; margin-right: 10px; background: var(--accent); }
 .nav .brand:hover { color: var(--fg); }
-.nav { overflow-x: auto; scrollbar-width: none; }
 .nav > * { flex: none; white-space: nowrap; }
 .nav input[type=search] { flex: 0 1 240px; min-width: 120px; }
 @media (max-width: 640px) { .nav { padding: 0 8px; gap: 0; } .nav input[type=search] { display: none; } }
@@ -459,6 +461,8 @@ body:has(> .menubar-spec) .editor-head { top: 58px; }
 .drawer-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
 @media (max-width: 800px) {
   .drawer-toggle { display: flex; }
+  /* !important here is deliberate: the open/closed drawer must win over the page's own
+     layout for that element, and unlayered page CSS would otherwise beat the kit's layer */
   .drawer {
     position: fixed !important; z-index: 45; top: var(--drawer-top, 48px); bottom: 0; left: 0; width: min(300px, 86vw) !important; height: auto !important;
     display: block !important; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--border-control);
@@ -479,9 +483,8 @@ body:has(> .menubar-spec) .editor-head { top: 58px; }
 }
 .statusbar > * { padding: 0 14px; overflow: hidden; text-overflow: ellipsis; }
 .statusbar .sb-mode, .statusbar .sb-right { flex: none; }
-.statusbar .sb-seg { min-width: 0; }
 .statusbar .sb-mode { background: var(--accent); color: var(--on-accent); font-weight: 600; letter-spacing: .08em; }
-.statusbar .sb-seg { border-right: 1px solid var(--border); color: var(--fg2); }
+.statusbar .sb-seg { min-width: 0; border-right: 1px solid var(--border); color: var(--fg2); }
 .statusbar .sb-strong { color: var(--fg); }
 .statusbar .spacer { flex: 1; padding: 0; }
 .statusbar .sb-right { border-left: 1px solid var(--border); color: var(--fg2); }
@@ -501,7 +504,7 @@ body:has(> .statusbar:not(.static)) { padding-bottom: 30px; }
 }
 .palette-input { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
 .palette-input span { color: var(--accent); font-weight: 600; }
-.palette-input input { border: 0 !important; outline: none !important; box-shadow: none !important; padding: 4px 0; background: transparent; font-size: 15px; }
+.palette-input input, .palette-input input:hover, .palette-input input:focus { border: 0; outline: none; box-shadow: none; padding: 4px 0; background: transparent; font-size: 15px; }
 .palette-list { list-style: none; margin: 0; padding: 4px; max-height: 50vh; overflow-y: auto; }
 .palette-list li { display: flex; justify-content: space-between; gap: 16px; padding: 6px 10px; border-radius: 2px; cursor: pointer; }
 .palette-list li small { color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: 10px; align-self: center; }
@@ -540,13 +543,15 @@ body:has(> .statusbar:not(.static)) { padding-bottom: 30px; }
   background: var(--surface); border: 1px solid var(--border-control); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0;
   color: var(--fg2); text-decoration: none; white-space: nowrap; font-size: 12px; transition: background var(--t), color var(--t);
 }
+.tab a { display: flex; align-items: center; gap: 8px; align-self: stretch; color: inherit; text-decoration: none; }
 .tab .tab-ic { opacity: .6; }
 .tab:hover { color: var(--fg); border-color: var(--fg2); }
 .tab.active { background: var(--bg); color: var(--fg); box-shadow: inset 0 2px 0 var(--accent); margin-bottom: -1px; height: 33px; }
 .tab.active .tab-ic { opacity: 1; }
 .tab.preview { font-style: italic; }
 .tab-ic { color: var(--accent); }
-.tab-x { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 2px; color: transparent; font-style: normal; }
+.tab-x { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 2px; background: none; font: inherit; color: transparent; font-style: normal; cursor: pointer; }
+.tab-x:focus-visible { color: var(--fg); outline: 2px solid var(--accent); outline-offset: -2px; }
 .tab:hover .tab-x, .tab.active .tab-x { color: var(--muted); }
 .tab .tab-x:hover { background: var(--bg); color: var(--fg); }
 .crumbs { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 14px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--border); }
@@ -581,3 +586,5 @@ body:has(> .statusbar:not(.static)) { padding-bottom: 30px; }
 .box { position: relative; padding: 18px 14px 12px; border: 1px solid var(--border-control); border-radius: var(--radius); --box-bg: var(--bg); background: var(--box-bg); }
 .box-title { position: absolute; top: -.75em; left: 50%; transform: translateX(-50%); padding: 0 8px; background: var(--box-bg); color: var(--fg2); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; line-height: 1.5; }
 .box-title.left { left: 12px; transform: none; }
+
+} /* @layer forge */

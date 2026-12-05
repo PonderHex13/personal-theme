@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FORGE docs</title>
 <link rel="stylesheet" href="forge.css">
@@ -13,7 +14,7 @@
   <div class="mb-left">
   <a class="brand" href="#intro">FORGE <small>REV 03</small></a>
   <div class="menu">
-    <button data-key="F2"><span class="fkey">F2</span>Start</button>
+    <button type="button" data-key="F2"><span class="fkey">F2</span>Start</button>
     <ul class="menu-list">
       <li><a href="#intro">Introduction</a></li>
       <li><a href="#colors">Colors</a></li>
@@ -24,7 +25,7 @@
     </ul>
   </div>
   <div class="menu">
-    <button data-key="F3"><span class="fkey">F3</span>Components</button>
+    <button type="button" data-key="F3"><span class="fkey">F3</span>Components</button>
     <ul class="menu-list">
       <li><a href="#buttons">Buttons</a></li>
       <li><a href="#forms">Forms</a></li>
@@ -45,7 +46,7 @@
     </ul>
   </div>
   <div class="menu">
-    <button data-key="F4"><span class="fkey">F4</span>Examples</button>
+    <button type="button" data-key="F4"><span class="fkey">F4</span>Examples</button>
     <ul class="menu-list">
       <li><a href="examples/login.html">Sign in <small>login.html</small></a></li>
       <li><a href="examples/dashboard.html">Dashboard <small>dashboard.html</small></a></li>
@@ -54,9 +55,9 @@
     </ul>
   </div>
   </div>
-  <button class="cmdcenter" data-palette aria-label="Search (Ctrl+K or /)"><span class="icon">⌕</span><span data-cc-label>forge — docs</span><kbd>Ctrl K</kbd></button>
+  <button type="button" class="cmdcenter" data-palette aria-label="Search (Ctrl+K or /)"><span class="icon">⌕</span><span data-cc-label>forge — docs</span><kbd>Ctrl K</kbd></button>
   <div class="readout"><span>Components <b>12</b></span><span>Examples <b>4</b></span></div>
-  <button class="drawer-toggle" aria-controls="toc">Menu</button>
+  <button type="button" class="drawer-toggle" aria-controls="toc">Menu</button>
 </nav>
 
 <div class="docs">
@@ -129,20 +130,20 @@
   <h2>Colors</h2>
   <p>Defined in <code>forge-design-system.md</code>. Orange is you and action: identity, primary buttons, where you are, focus. Blue is the system and information: links, selection, progress, data. Status colours always come with a label or icon.</p>
   <div class="grid swatches">
-    <div class="sw"><div style="background:var(--bg)"></div><p><b>--bg</b><br>Obsidian · #0C0E10</p></div>
-    <div class="sw"><div style="background:var(--surface)"></div><p><b>--surface</b><br>Graphite · #191D21</p></div>
-    <div class="sw"><div style="background:var(--border)"></div><p><b>--border</b><br>Steel · #363E44</p></div>
-    <div class="sw"><div style="background:var(--border-control)"></div><p><b>--border-control</b><br>Steel light · #5F6B73</p></div>
-    <div class="sw"><div style="background:var(--fg)"></div><p><b>--fg</b><br>Text · #AEB6BB</p></div>
-    <div class="sw"><div style="background:var(--fg2)"></div><p><b>--fg2</b><br>Text secondary · #808B93</p></div>
-    <div class="sw"><div style="background:var(--accent)"></div><p><b>--accent</b><br>Burnt orange · #D97835</p></div>
-    <div class="sw"><div style="background:var(--accent-alt)"></div><p><b>--accent-alt</b><br>Orange hover · #E58A48</p></div>
-    <div class="sw"><div style="background:var(--blue)"></div><p><b>--blue</b><br>Steel blue · #5596B5</p></div>
-    <div class="sw"><div style="background:var(--link-hover)"></div><p><b>--link-hover</b><br>Blue hover · #70B7CE</p></div>
-    <div class="sw"><div style="background:var(--selection)"></div><p><b>--selection</b><br>Selection · #1F3A48</p></div>
-    <div class="sw"><div style="background:var(--green)"></div><p><b>--green</b><br>Success · #5CB06A</p></div>
-    <div class="sw"><div style="background:var(--yellow)"></div><p><b>--yellow</b><br>Warning · #BCA434</p></div>
-    <div class="sw"><div style="background:var(--red)"></div><p><b>--red</b><br>Error · #F27978</p></div>
+    <div class="sw"><div style="--c:var(--bg)"></div><p><b>--bg</b><br>Obsidian · #0C0E10</p></div>
+    <div class="sw"><div style="--c:var(--surface)"></div><p><b>--surface</b><br>Graphite · #191D21</p></div>
+    <div class="sw"><div style="--c:var(--border)"></div><p><b>--border</b><br>Steel · #363E44</p></div>
+    <div class="sw"><div style="--c:var(--border-control)"></div><p><b>--border-control</b><br>Steel light · #5F6B73</p></div>
+    <div class="sw"><div style="--c:var(--fg)"></div><p><b>--fg</b><br>Text · #AEB6BB</p></div>
+    <div class="sw"><div style="--c:var(--fg2)"></div><p><b>--fg2</b><br>Text secondary · #808B93</p></div>
+    <div class="sw"><div style="--c:var(--accent)"></div><p><b>--accent</b><br>Burnt orange · #D97835</p></div>
+    <div class="sw"><div style="--c:var(--accent-alt)"></div><p><b>--accent-alt</b><br>Orange hover · #E58A48</p></div>
+    <div class="sw"><div style="--c:var(--blue)"></div><p><b>--blue</b><br>Steel blue · #5596B5</p></div>
+    <div class="sw"><div style="--c:var(--link-hover)"></div><p><b>--link-hover</b><br>Blue hover · #70B7CE</p></div>
+    <div class="sw"><div style="--c:var(--selection)"></div><p><b>--selection</b><br>Selection · #1F3A48</p></div>
+    <div class="sw"><div style="--c:var(--green)"></div><p><b>--green</b><br>Success · #5CB06A</p></div>
+    <div class="sw"><div style="--c:var(--yellow)"></div><p><b>--yellow</b><br>Warning · #BCA434</p></div>
+    <div class="sw"><div style="--c:var(--red)"></div><p><b>--red</b><br>Error · #F27978</p></div>
   </div>
 </section>
 
@@ -199,20 +200,20 @@
   <h2>Buttons</h2>
   <div class="demo">
     <div class="cluster">
-      <button class="btn btn-primary">Primary</button>
-      <button class="btn">Default</button>
-      <button class="btn btn-outline">Outline</button>
-      <button class="btn btn-ghost">Ghost</button>
-      <button class="btn btn-danger">Delete</button>
-      <button class="btn" disabled>Disabled</button>
+      <button type="button" class="btn btn-primary">Primary</button>
+      <button type="button" class="btn">Default</button>
+      <button type="button" class="btn btn-outline">Outline</button>
+      <button type="button" class="btn btn-ghost">Ghost</button>
+      <button type="button" class="btn btn-danger">Delete</button>
+      <button type="button" class="btn" disabled>Disabled</button>
     </div>
   </div>
   <h4>Sizes</h4>
   <div class="demo">
     <div class="cluster">
-      <button class="btn btn-primary btn-sm">Small</button>
-      <button class="btn btn-primary">Normal</button>
-      <button class="btn btn-primary btn-lg">Large</button>
+      <button type="button" class="btn btn-primary btn-sm">Small</button>
+      <button type="button" class="btn btn-primary">Normal</button>
+      <button type="button" class="btn btn-primary btn-lg">Large</button>
     </div>
   </div>
 </section>
@@ -241,7 +242,7 @@
         <label for="upload">Upload</label>
         <progress id="upload" value="62" max="100">62%</progress>
       </div>
-      <button class="btn btn-primary">Send</button>
+      <button type="submit" class="btn btn-primary">Send</button>
     </form>
   </div>
   <p>Mark a field that failed with <code>aria-invalid="true"</code> and say why in a <code>.hint-error</code>; the red edge alone isn't enough. <code>.field-head</code> puts a link beside the label, <code>.divider</code> separates two ways of doing the same thing, and <code>.btn-block</code> makes a button full width.</p>
@@ -249,12 +250,12 @@
     <form class="container-sm">
       <div class="field">
         <div class="field-head"><label for="pw">Password</label><a href="#forms">Forgot?</a></div>
-        <input type="password" id="pw" value="hunter2" aria-invalid="true" aria-describedby="pw-err">
+        <input type="password" id="pw" value="hunter2" autocomplete="current-password" aria-invalid="true" aria-describedby="pw-err">
         <div class="hint hint-error" id="pw-err">Password is incorrect</div>
       </div>
-      <button class="btn btn-primary btn-block">Sign in</button>
+      <button type="submit" class="btn btn-primary btn-block">Sign in</button>
       <div class="divider">or</div>
-      <button class="btn btn-block">Continue with a passkey</button>
+      <button type="button" class="btn btn-block">Continue with a passkey</button>
     </form>
   </div>
 </section>
@@ -275,12 +276,12 @@
       <h3>Danger zone</h3>
       <div class="setting">
         <div><b>Delete account</b><small class="muted">It cannot be undone.</small></div>
-        <button class="btn btn-danger">Delete</button>
+        <button type="button" class="btn btn-danger">Delete</button>
       </div>
     </div>
     <div class="actions">
-      <button class="btn btn-ghost">Cancel</button>
-      <button class="btn btn-primary">Save changes</button>
+      <button type="button" class="btn btn-ghost">Cancel</button>
+      <button type="button" class="btn btn-primary">Save changes</button>
     </div>
   </div>
 </section>
@@ -292,12 +293,12 @@
       <div class="card">
         <h3>Plain card</h3>
         <p class="muted">A surface for grouping content.</p>
-        <button class="btn btn-sm">Action</button>
+        <button type="button" class="btn btn-sm">Action</button>
       </div>
       <div class="card card-accent">
         <h3>Accent card</h3>
         <p class="muted">Orange top border for emphasis.</p>
-        <button class="btn btn-primary btn-sm">Action</button>
+        <button type="button" class="btn btn-primary btn-sm">Action</button>
       </div>
     </div>
   </div>
@@ -389,7 +390,7 @@
 <section id="nav">
   <h2>Navbar</h2>
   <div class="demo demo-flush">
-    <nav class="nav">
+    <nav class="nav" aria-label="Navbar demo">
       <a class="brand" href="#">Brand</a>
       <a class="active" href="#">Home</a>
       <a href="#">Projects</a>
@@ -402,7 +403,7 @@
   <h2>Side navigation</h2>
   <p>A vertical list of a page's sections. Below 800px it becomes a row that scrolls sideways, with the current one underlined.</p>
   <div class="demo">
-    <nav class="sidenav" aria-label="Demo">
+    <nav class="sidenav" aria-label="Side navigation demo">
       <a class="active" href="#sidenav">Profile</a>
       <a href="#sidenav">Notifications</a>
       <a href="#sidenav">Security</a>
@@ -416,10 +417,10 @@
   <p class="muted">Avoid F5 (reload), F11 (full screen) and F12 (dev tools); browsers keep those.</p>
   <p>On small screens, put the page's navigation in a side panel: give it <code>class="drawer" id="nav"</code> and add <code>&lt;button class="drawer-toggle" aria-controls="nav"&gt;Menu&lt;/button&gt;</code> to the bar. Below 800px the button shows and the panel slides in from the left; above that it stays where the page puts it. This page does it with the contents tree. Needs <code>forge.js</code>.</p>
   <div class="demo demo-menu">
-    <nav class="menubar" aria-label="Demo">
+    <nav class="menubar" aria-label="Menu bar demo">
       <a class="brand" href="#menubar">APP</a>
       <div class="menu">
-        <button><span class="fkey">F6</span>File</button>
+        <button type="button"><span class="fkey">F6</span>File</button>
         <ul class="menu-list">
           <li><a href="#menubar">New <small>^N</small></a></li>
           <li><a href="#menubar">Open… <small>^O</small></a></li>
@@ -448,9 +449,9 @@
   <pre><code>Forge.commands.push({ title: "Say hi", group: "Action", run: () =&gt; alert("hi") });</code></pre>
   <div class="demo">
     <div class="cluster">
-      <button class="btn btn-primary" data-palette>Open palette</button>
-      <button class="btn" data-palette="&gt;">Commands</button>
-      <button class="btn" data-palette=":">Colors</button>
+      <button type="button" class="btn btn-primary" data-palette>Open palette</button>
+      <button type="button" class="btn" data-palette="&gt;">Commands</button>
+      <button type="button" class="btn" data-palette=":">Colors</button>
     </div>
   </div>
 </section>
@@ -491,12 +492,12 @@
   </div>
   <div class="demo">
     <nav class="fkeybar" aria-label="Function keys">
-      <button><b>1</b><span>Help</span></button>
-      <button><b>2</b><span>Menu</span></button>
-      <button><b>3</b><span>View</span></button>
-      <button><b>4</b><span>Edit</span></button>
-      <button><b>5</b><span>Copy</span></button>
-      <button disabled><b>6</b><span>Move</span></button>
+      <button type="button"><b>1</b><span>Help</span></button>
+      <button type="button"><b>2</b><span>Menu</span></button>
+      <button type="button"><b>3</b><span>View</span></button>
+      <button type="button"><b>4</b><span>Edit</span></button>
+      <button type="button"><b>5</b><span>Copy</span></button>
+      <button type="button" disabled><b>6</b><span>Move</span></button>
     </nav>
   </div>
 </section>

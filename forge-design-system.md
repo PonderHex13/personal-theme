@@ -175,7 +175,7 @@ Keep the band blue: orange stays reserved for action and location. The drawings 
 
 ## Where styles live
 
-`forge.css` holds every component, including the ones first built for the example pages: switch and setting rows, stat tiles, bar chart, activity list, side navigation, avatar and byline, long-form `.prose`, field errors and status badges. A page's own layout (its grid, widths and spacing) goes in a separate stylesheet linked after `forge.css`, as in `examples/blog.css` and `docs.css`, written with kit variables. No `<style>` blocks in pages. Avoid `style="…"` attributes except for per-item data such as a bar's `--h`.
+`forge.css` is wrapped in `@layer forge`, so page CSS always wins over it without `!important` or specificity tricks. It holds every component, including the ones first built for the example pages: switch and setting rows, stat tiles, bar chart, activity list, side navigation, avatar and byline, long-form `.prose`, field errors and status badges. A page's own layout (its grid, widths and spacing) goes in a separate stylesheet linked after `forge.css`, as in `examples/blog.css` and `docs.css`, written with kit variables. No `<style>` blocks in pages. Avoid `style="…"` attributes except for per-item data such as a bar's `--h`. Pages carry a Content Security Policy that blocks inline `<script>` and `<style>`, so page code must live in files.
 
 ## Small screens
 

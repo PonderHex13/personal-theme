@@ -2,32 +2,33 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard · FORGE example</title>
 <link rel="stylesheet" href="../forge.css">
 <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
-<nav class="nav">
+<nav class="nav" aria-label="Main">
   <a class="brand" href="#">Acme Shop</a>
   <input type="search" placeholder="Search…">
   <a href="../index.html#examples">← Docs</a>
 </nav>
 
 <div class="layout">
-  <aside class="sidebar sidenav">
+  <nav class="sidebar sidenav" aria-label="Sections">
     <a class="active" href="#">Overview</a>
     <a href="#">Orders</a>
     <a href="#">Customers</a>
     <a href="#">Products</a>
     <a href="#">Settings</a>
-  </aside>
+  </nav>
 
   <main class="content">
     <div class="head">
       <h1>Overview</h1>
       <select><option>Last 7 days</option><option>Last 30 days</option></select>
-      <button class="btn btn-primary">Export</button>
+      <button type="button" class="btn btn-primary">Export</button>
     </div>
 
     <div class="grid">

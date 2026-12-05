@@ -22,7 +22,8 @@ build.py            renders templates/ with palette.toml into build/ and web/emb
 install.sh          copies Ember into KDE, Konsole, VS Code and Vim
 tools/
   blueprint.py      draws web/forge/blueprint/*.svg
-  check.py          checks the FORGE pages: links, overflow, screenshot diff
+  check.py          checks the FORGE pages: lint, links, overflow, screenshot diff
+package.json        dev-only linters (html-validate, stylelint, eslint) and their configs
   pc.py, circuit.py draw Ember's pc.svg and circuit.svg into templates/web/
 forge-design-system.md   FORGE's colours, type, usage rules and tokens
 index.html, .nojekyll    GitHub Pages: the site root redirects to web/forge/
@@ -50,9 +51,14 @@ tools/blueprint.py
 To check the pages after a change (needs headless Chrome; the diff needs ImageMagick):
 
 ```sh
+npm install                 # once: html-validate, stylelint, eslint (dev only, nothing ships)
 tools/check.py --baseline   # before: save screenshots
-tools/check.py              # after: broken links, overflow at 320-1440px, what changed
+tools/check.py              # after: lint (source and as rendered), links, overflow at 320-1440px, what changed
 ```
+
+Every page carries a Content Security Policy (`<meta http-equiv="Content-Security-Policy">`): scripts, styles, images and fonts load only from the site itself, and inline `<script>` and `<style>` are blocked (only `style="…"` attributes are allowed, for per-item values such as a bar's `--h`). Keep page code in files; `tools/check.py` fails if anything breaks the policy.
+
+`npm run lint` runs only the linters. `forge.css` sits in a cascade layer (`@layer forge`), so a page's own CSS always overrides it.
 
 ## Ember
 

@@ -17,7 +17,7 @@ section { padding-top: 16px; scroll-margin-top: 130px; }
 .demo-menu .menubar { position: static; }
 .swatches { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .sw { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
-.sw div { height: 56px; }
+.sw div { height: 56px; background: var(--c); }
 .sw p { margin: 6px 10px; font: 12px/1.4 var(--mono); color: var(--muted); }
 .sw b { color: var(--fg); font-weight: 600; }
 .demo .row > div:not(.card) { background: var(--surface2); border-radius: 0; padding: 10px; text-align: center; font-size: 14px; }

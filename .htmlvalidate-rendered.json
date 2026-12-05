@@ -1,0 +1,7 @@
+{
+  "extends": ["html-validate:recommended"],
+  "rules": {
+    "attribute-boolean-style": "off",
+    "prefer-native-element": ["error", { "exclude": ["listbox", "combobox"] }]
+  }
+}

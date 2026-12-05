@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in · FORGE example</title>
 <link rel="stylesheet" href="../forge.css">
@@ -20,23 +21,23 @@
     <form>
       <div class="field">
         <label for="email">Email</label>
-        <input type="email" id="email" value="you@example.com">
+        <input type="email" id="email" value="you@example.com" autocomplete="email">
       </div>
       <div class="field">
         <div class="field-head">
           <label for="pw">Password</label>
           <a href="#">Forgot?</a>
         </div>
-        <input type="password" id="pw" placeholder="••••••••" aria-invalid="true" aria-describedby="pw-err">
+        <input type="password" id="pw" placeholder="••••••••" autocomplete="current-password" aria-invalid="true" aria-describedby="pw-err">
         <div class="hint hint-error" id="pw-err">Password is incorrect</div>
       </div>
       <div class="field">
         <label class="check"><input type="checkbox" checked> Keep me signed in</label>
       </div>
-      <button class="btn btn-primary btn-lg btn-block">Sign in</button>
+      <button type="submit" class="btn btn-primary btn-lg btn-block">Sign in</button>
     </form>
     <div class="divider">or</div>
-    <button class="btn btn-block">Continue with a passkey</button>
+    <button type="button" class="btn btn-block">Continue with a passkey</button>
   </div>
 
   <p class="muted text-center">No account? <a href="#">Create one</a></p>

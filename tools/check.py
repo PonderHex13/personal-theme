@@ -5,8 +5,10 @@
   tools/check.py --baseline   save screenshots as the new baseline (do this before a change)
 
 Checks:
+  lint      html-validate, stylelint and eslint (after `npm install`; skipped without node_modules)
+  rendered  html-validate on each page after forge.js has run, to catch markup the scripts build
   links     every local href/src points to a file that exists
-  overflow  nothing sticks out past the screen at 320, 375, 768 and 1440 px
+  overflow  nothing sticks out past the screen at 320, 375, 768 and 1440 px, and nothing breaks the CSP
   diff      screenshots at 1440 and 375 px compared with the baseline (needs ImageMagick)
 
 Needs headless Chrome or Chromium: set CHROME, or have chromium / google-chrome on PATH,
@@ -23,12 +25,17 @@ WIDTHS = (320, 375, 768, 1440)
 SHOT_WIDTHS = (1440, 375)
 
 # Freeze motion so screenshots are stable: no transitions, carousel on its first slide.
-FREEZE = ("<style>*,*::before,*::after{transition:none!important;animation:none!important;"
-          "caret-color:transparent!important}.bp-carousel .bp-slide{opacity:0}"
-          ".bp-carousel .bp-slide:first-child{opacity:1}</style>")
+# The pages' CSP allows only same-origin files, so test code goes in files, not inline.
+FREEZE_CSS = ("*,*::before,*::after{transition:none!important;animation:none!important;"
+              "caret-color:transparent!important}.bp-carousel .bp-slide{opacity:0}"
+              ".bp-carousel .bp-slide:first-child{opacity:1}")
+
+# Collects Content-Security-Policy violations; loaded first in <head>.
+CSP_JS = """window.__csp=[];addEventListener("securitypolicyviolation",function(e){
+__csp.push("CSP blocked "+(e.blockedURI||"inline")+" ("+e.violatedDirective+")")});"""
 
 # Reports elements whose right edge is past the screen, unless a scrolling parent clips them.
-OVERFLOW_JS = """<script>addEventListener("load",function(){setTimeout(function(){
+OVERFLOW_JS = """addEventListener("load",function(){setTimeout(function(){
 var vw=document.documentElement.clientWidth,out=[];
 document.querySelectorAll("body *").forEach(function(e){
   var r=e.getBoundingClientRect();
@@ -38,7 +45,16 @@ document.querySelectorAll("body *").forEach(function(e){
   var k=e.tagName.toLowerCase()+(e.id?"#"+e.id:"")+(typeof e.className==="string"&&e.className.trim()?"."+e.className.trim().split(/\\s+/).join("."):"");
   if(out.indexOf(k)<0)out.push(k);
 });
-parent.postMessage(out.join(" "),"*")},300)})</script>"""
+parent.postMessage(out.concat(window.__csp||[]).join(" "),"*")},300)})"""
+
+
+def inject(tmp, page, head="", body=""):
+    """Write the test copy of a page with extra tags; paths are relative to the page."""
+    up = "../" * page.count("/")
+    for name, code in (("__freeze.css", FREEZE_CSS), ("__csp.js", CSP_JS), ("__overflow.js", OVERFLOW_JS)):
+        (tmp / name).write_text(code)
+    src = (SITE / page).read_text().replace("<head>", "<head>" + head.replace("{up}", up), 1)
+    (tmp / page).write_text(src.replace("</body>", body.replace("{up}", up) + "</body>", 1))
 
 
 def chrome():
@@ -51,13 +67,33 @@ def chrome():
 
 
 def run(browser, *args):
-    return subprocess.run([browser, "--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
+    return subprocess.run([browser, "--headless", "--disable-gpu", "--hide-scrollbars",
                            "--run-all-compositor-stages-before-draw", "--virtual-time-budget=8000", *args],
                           capture_output=True, text=True, timeout=60).stdout
 
 
 def pages():
     return ["index.html"] + sorted(f"examples/{p.name}" for p in (SITE / "examples").glob("*.html"))
+
+
+def check_lint():
+    if not (ROOT / "node_modules").exists():
+        return None
+    r = subprocess.run(["npm", "run", "-s", "lint"], cwd=ROOT, capture_output=True, text=True)
+    return [] if r.returncode == 0 else [l for l in (r.stdout + r.stderr).splitlines() if l.strip()][:40]
+
+
+def check_rendered(browser, tmp):
+    # Chrome writes boolean attributes as defer="", and the command palette is an ARIA
+    # combobox on purpose (a native <select> can't filter as you type): .htmlvalidate-rendered.json
+    out = tmp.parent.parent / "rendered"
+    out.mkdir()
+    for page in pages():
+        (out / page.replace("/", "-")).write_text(
+            run(browser, "--window-size=1200,900", "--dump-dom", (tmp / page).as_uri()))
+    r = subprocess.run(["npx", "html-validate", "--config", ".htmlvalidate-rendered.json", *map(str, out.glob("*.html"))],
+                       cwd=ROOT, capture_output=True, text=True)
+    return [] if r.returncode == 0 else [l for l in r.stdout.splitlines() if l.strip()][:40]
 
 
 def check_links():
@@ -83,8 +119,7 @@ def frame(tmp, page, width, height, extra=""):
 def check_overflow(browser, tmp):
     bad = []
     for page in pages():
-        f = tmp / page
-        f.write_text((SITE / page).read_text().replace("</body>", OVERFLOW_JS + "</body>", 1))
+        inject(tmp, page, head='<script src="{up}__csp.js"></script>', body='<script src="{up}__overflow.js"></script>')
         for w in WIDTHS:
             url = frame(tmp, page, w, 900, '<pre id="r">?</pre><script>addEventListener("message",'
                         'function(e){document.getElementById("r").textContent=e.data||"ok"})</script>')
@@ -92,14 +127,14 @@ def check_overflow(browser, tmp):
             res = html.unescape(m.group(1)) if m else "no result"
             if res != "ok":
                 bad.append(f"{page} @{w}px: {res}")
-        f.write_text((SITE / page).read_text())
+        inject(tmp, page)
     return bad
 
 
 def screenshots(browser, tmp, dest):
     dest.mkdir(parents=True, exist_ok=True)
     for page in pages():
-        (tmp / page).write_text((SITE / page).read_text().replace("</head>", FREEZE + "</head>", 1))
+        inject(tmp, page, head='<link rel="stylesheet" href="{up}__freeze.css">')
         for w in SHOT_WIDTHS:
             name = f"{Path(page).stem}-{w}.png"
             run(browser, f"--window-size={w},3000", f"--screenshot={dest / name}", frame(tmp, page, w, 3000))
@@ -134,7 +169,17 @@ def main():
             print(f"Saved baseline screenshots of {len(pages())} pages in .check/baseline/")
             return
         failed = False
-        for name, result in (("links", check_links()), ("overflow", check_overflow(browser, tmp))):
+        lint = check_lint()
+        if lint is None:
+            print("lint: skipped (run npm install to enable)")
+        if lint is not None:
+            lint = [("lint", lint), ("rendered", check_rendered(browser, tmp))]
+        for name, result in lint or ():
+            print(f"{name}: {'ok' if not result else 'FAIL'}")
+            for line in result:
+                print("  " + line)
+            failed |= bool(result)
+        for name, result in (("links", check_links()), ("overflow + CSP", check_overflow(browser, tmp))):
             print(f"{name}: {'ok' if not result else 'FAIL'}")
             for line in result:
                 print("  " + line)

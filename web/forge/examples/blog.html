@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blog post · FORGE example</title>
 <link rel="stylesheet" href="../forge.css">
 <link rel="stylesheet" href="blog.css">
 </head>
 <body>
-<nav class="nav">
+<nav class="nav" aria-label="Main">
   <a class="brand" href="#">Notes</a>
   <a class="active" href="#">Posts</a>
   <a href="#">About</a>
