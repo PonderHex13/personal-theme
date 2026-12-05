@@ -55,14 +55,15 @@ html { color-scheme: dark; }
 body {
   margin: 0; color: var(--fg); font: 14px/1.6 var(--font); font-variant-ligatures: none;
   background-color: var(--bg);
-  /* faint blueprint grid; add class "plain" to <body> to turn off */
+}
+/* faint blueprint grid, off by default; add class "blueprint" to <body> to turn it on */
+body.blueprint {
   background-image:
     linear-gradient(color-mix(in srgb, var(--border) 35%, transparent) 1px, transparent 1px),
     linear-gradient(90deg, color-mix(in srgb, var(--border) 35%, transparent) 1px, transparent 1px);
   background-size: 32px 32px;
   background-attachment: fixed;
 }
-body.plain { background-image: none; }
 .panel { background: var(--bg); box-shadow: 0 0 0 1px var(--border); }
 ::selection { background: var(--selection); color: var(--fg); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -199,6 +200,62 @@ tr.selected:hover { background: var(--selection); }
 .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 32px; align-items: center; }
 .hero img { width: 100%; height: auto; display: block; }
 @media (max-width: 800px) { .hero { grid-template-columns: 1fr; } }
+
+/* Blueprint band: a grid background with technical drawings, for the top of a page.
+   It bleeds 40px past its container on each side, fades out at the bottom, and keeps
+   the rest of the page plain. Drawings come from tools/blueprint.py. */
+.bp-bg {
+  --bp-minor: 16px; --bp-major: 80px;
+  --bp-bg: var(--bg);
+  --bp-grid: color-mix(in srgb, var(--blue) 10%, transparent);
+  --bp-grid-major: color-mix(in srgb, var(--blue) 22%, transparent);
+  --bp-ink: var(--blue); --bp-ink2: var(--muted); --bp-label: var(--fg2);
+  position: relative; isolation: isolate; overflow: hidden;
+  margin: 0 -40px; padding: 64px 40px 96px; min-height: 480px;
+}
+.bp-bg::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background-color: var(--bp-bg);
+  background-image:
+    linear-gradient(var(--bp-grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-grid-major) 1px, transparent 1px),
+    linear-gradient(var(--bp-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px);
+  background-size: var(--bp-major) var(--bp-major), var(--bp-major) var(--bp-major), var(--bp-minor) var(--bp-minor), var(--bp-minor) var(--bp-minor);
+  background-position: -1px -1px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent);
+          mask-image: linear-gradient(to bottom, #000 50%, transparent);
+}
+.bp-bg > .bp-copy { position: relative; max-width: 42%; }
+
+/* stage: the right-hand area the drawings sit in, centred */
+.bp-stage { position: absolute; z-index: -1; top: 40px; bottom: 64px; left: 46%; right: 40px; display: grid; }
+.bp-slide { grid-area: 1 / 1; margin: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
+.bp-slide svg { width: 100%; height: 100%; min-height: 0; }
+.bp-slide figcaption { justify-self: end; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--bp-label); }
+.bp-slide figcaption b { color: var(--fg); font-weight: 600; margin-right: 1ch; }
+
+/* carousel: three slides cross-fade, CSS only; hover pauses it */
+.bp-carousel .bp-slide { opacity: 0; animation: bp-cycle 21s infinite; }
+.bp-carousel .bp-slide:nth-child(2) { animation-delay: -14s; }
+.bp-carousel .bp-slide:nth-child(3) { animation-delay: -7s; }
+.bp-dots { position: absolute; right: 40px; bottom: 40px; display: flex; gap: 6px; }
+.bp-dots span { width: 18px; height: 2px; background: var(--bp-grid-major); animation: bp-dot 21s infinite; }
+.bp-dots span:nth-child(2) { animation-delay: -14s; }
+.bp-dots span:nth-child(3) { animation-delay: -7s; }
+.bp-bg:hover .bp-slide, .bp-bg:hover .bp-dots span { animation-play-state: paused; }
+@keyframes bp-cycle { 0% { opacity: 0; } 4%, 30% { opacity: 1; } 34%, 100% { opacity: 0; } }
+@keyframes bp-dot { 0%, 33.3% { background: var(--bp-ink); } 33.4%, 100% { background: var(--bp-grid-major); } }
+@media (prefers-reduced-motion: reduce) {
+  .bp-carousel .bp-slide, .bp-dots span { animation: none; }
+  .bp-carousel .bp-slide:first-child { opacity: 1; }
+  .bp-dots { display: none; }
+}
+@media (max-width: 1000px) {
+  .bp-bg > .bp-copy { max-width: none; }
+  .bp-stage { position: relative; inset: auto; height: 320px; margin-top: 24px; }
+  .bp-dots { bottom: 24px; }
+}
 
 /* ---------------------------------------------------------------
    Menu bar: <nav class="menubar">. forge.js adds keyboard
