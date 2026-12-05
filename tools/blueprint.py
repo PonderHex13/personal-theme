@@ -2,10 +2,9 @@
 """Generate the FORGE blueprint drawings: isometric wireframes of a graphics card,
 a water-cooled PC and a circuit board, for the blueprint band on forge/web/index.html.
 
-Each drawing is written to forge/web/blueprint/<name>.svg and inlined into index.html
-between the <!-- blueprint:start --> and <!-- blueprint:end --> markers, so the page's
-CSS variables (--bp-ink, --bp-ink2, --bp-label, --bp-bg) colour it. Standalone, the
-SVGs fall back to steel blue on graphite.
+Each drawing is written to forge/web/blueprint/<name>.svg, which the docs page loads with
+<img>. They are drawn in steel blue with grey labels on graphite, matching the band; if
+inlined instead, the CSS variables --bp-ink, --bp-ink2, --bp-label and --bp-bg recolour them.
 
 Coordinates are mm in 3D: x along the object, y up, z across; faces x = 0, z = 0 and
 the top face the viewer.
@@ -327,20 +326,11 @@ SLIDES = (("gpu", gpu, "Graphics card"), ("pc", pc, "Water-cooled PC"), ("board"
 
 
 def main():
-    root = Path(__file__).resolve().parent.parent / "forge/web"
-    (root / "blueprint").mkdir(exist_ok=True)
-    figs = []
-    for i, (name, draw, caption) in enumerate(SLIDES, 1):
-        svg = draw()
-        (root / "blueprint" / f"{name}.svg").write_text(svg)
-        figs.append(f"<figure class='bp-slide'>{svg}<figcaption><b>FIG. {i:02d}</b>{caption}</figcaption></figure>\n")
+    out = Path(__file__).resolve().parent.parent / "forge/web/blueprint"
+    out.mkdir(exist_ok=True)
+    for name, draw, _ in SLIDES:
+        (out / f"{name}.svg").write_text(draw())
         print(f"wrote blueprint/{name}.svg")
-    page = root / "index.html"
-    html = page.read_text()
-    start, end = "<!-- blueprint:start -->\n", "<!-- blueprint:end -->"
-    a, b = html.index(start) + len(start), html.index(end)
-    page.write_text(html[:a] + "".join(figs) + html[b:])
-    print("updated index.html")
 
 
 if __name__ == "__main__":
