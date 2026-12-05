@@ -142,7 +142,6 @@
       if (!seen[k]) { seen[k] = 1; cmds.push(c); }
     }
     Forge.commands.forEach(function (c) { add({ title: c.title, group: c.group || "Command", run: c.run, href: c.href }); });
-    add({ title: "Toggle grid background", group: "Command", run: function () { doc.body.classList.toggle("blueprint"); } });
     add({ title: "Close all tabs", group: "Command", run: function () { tabs = []; saveTabs(); renderTabs(); } });
     add({ title: "Scroll to top", group: "Command", run: function () { scrollTo({ top: 0 }); } });
     add({ title: "Copy page link", group: "Command", run: function () { navigator.clipboard.writeText(location.href); } });

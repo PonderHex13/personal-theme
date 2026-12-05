@@ -56,14 +56,6 @@ body {
   margin: 0; color: var(--fg); font: 14px/1.6 var(--font); font-variant-ligatures: none;
   background-color: var(--bg);
 }
-/* faint blueprint grid, off by default; add class "blueprint" to <body> to turn it on */
-body.blueprint {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--border) 35%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--border) 35%, transparent) 1px, transparent 1px);
-  background-size: 32px 32px;
-  background-attachment: fixed;
-}
 .panel { background: var(--bg); box-shadow: 0 0 0 1px var(--border); }
 ::selection { background: var(--selection); color: var(--fg); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
